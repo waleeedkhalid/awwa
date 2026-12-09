@@ -38,3 +38,6 @@ export function formatDuration(s: number | null) {
 }
 
 export const formatKm = (m: number | null) => (m == null ? '–' : (m / 1000).toFixed(m % 1000 === 0 ? 0 : 1));
+
+export const formatWeekday = (s: string, locale: string) =>
+  fromStr(s).toLocaleDateString(`${locale}-u-nu-latn`, { weekday: 'short' });

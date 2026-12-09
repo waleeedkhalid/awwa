@@ -115,13 +115,13 @@ export default function LogWorkout() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ThemedText type="subtitle">{t('log_workout')}</ThemedText>
 
-          {input('result_date', date, setDate, { placeholder: todayStr() })}
-
           <View style={styles.wrap}>
             {(['completed', 'partial', 'missed'] as const).map((s) =>
               chip(t(`status_${s}` as StringKey), status === s, () => setStatus(s)),
             )}
           </View>
+
+          {input('result_date', date, setDate, { placeholder: todayStr() })}
 
           {planned.length > 0 && (
             <View style={styles.field}>
@@ -136,12 +136,15 @@ export default function LogWorkout() {
 
           {status !== 'missed' && (
             <>
-              {input('result_km', km, setKm, { keyboardType: 'decimal-pad' })}
-              {input('duration', time, setTime, { placeholder: '45:00' })}
+              <View style={styles.pair}>
+                <View style={styles.half}>{input('result_km', km, setKm, { keyboardType: 'decimal-pad' })}</View>
+                <View style={styles.half}>{input('duration', time, setTime, { placeholder: '45:00' })}</View>
+              </View>
               {previewPace && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {t('avg_pace')}: {formatPace(previewPace)}{t('per_km')}
-                </ThemedText>
+                <Card tone="accent">
+                  <ThemedText type="smallBold" themeColor="accentText">{t('avg_pace')}</ThemedText>
+                  <ThemedText type="subtitle" themeColor="accentText">{formatPace(previewPace)}{t('per_km')}</ThemedText>
+                </Card>
               )}
             </>
           )}
@@ -179,6 +182,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   field: { gap: Spacing.one },
+  pair: { flexDirection: 'row', gap: Spacing.three },
+  half: { flex: 1 },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   primary: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },

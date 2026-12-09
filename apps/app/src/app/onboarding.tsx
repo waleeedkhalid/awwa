@@ -178,6 +178,11 @@ export default function Onboarding() {
               <ThemedText type="small" themeColor="textSecondary">{t('sign_out')}</ThemedText>
             </Pressable>
           </View>
+          <View style={styles.bar}>
+            {Array.from({ length: STEPS }, (_, i) => (
+              <ThemedView key={i} type={i <= step ? 'accent' : 'backgroundElement'} style={styles.seg} />
+            ))}
+          </View>
 
           {step === 0 && (
             <>
@@ -304,6 +309,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   form: { padding: Spacing.four, gap: Spacing.three },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
+  bar: { flexDirection: 'row', gap: Spacing.one },
+  seg: { flex: 1, height: 6, borderRadius: 3 },
   field: { gap: Spacing.one },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   row: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', flexWrap: 'wrap' },

@@ -58,7 +58,9 @@ export default function SignIn() {
           <Chip label="English" selected={locale === 'en'} onPress={() => setLocale('en')} />
           <Chip label="العربية" selected={locale === 'ar'} onPress={() => setLocale('ar')} />
         </View>
-        <ThemedText type="title">{t(mode === 'sign-in' ? 'sign_in' : 'create_account')}</ThemedText>
+        <ThemedView type="accent" style={styles.banner}>
+          <ThemedText type="title" themeColor="accentText">{t(mode === 'sign-in' ? 'sign_in' : 'create_account')}</ThemedText>
+        </ThemedView>
         <TextInput
           style={inputStyle}
           placeholder={t('email')}
@@ -99,6 +101,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   form: { width: '100%', maxWidth: MaxContentWidth / 2, padding: Spacing.four, gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.two },
+  banner: { padding: Spacing.four, borderRadius: Spacing.three },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   button: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
 });

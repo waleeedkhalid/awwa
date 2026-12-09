@@ -5,7 +5,7 @@ import { Card, Stat } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { daysUntil, formatDay, formatDuration, formatKm, formatPace } from '@/lib/dates';
+import { addDays, daysUntil, formatDay, formatDuration, formatKm, formatPace, formatWeekday, todayStr, weekRange } from '@/lib/dates';
 import { useDashboard, type Planned, type WorkoutLog } from '@/lib/dashboard';
 import type { StringKey } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
@@ -65,60 +65,77 @@ export default function Dashboard() {
             </Card>
           )}
 
-          <Card title={t('today')} tone="accent">
+          <Card title={t('today')} tone="accent" style={styles.hero}>
             {!data?.plan ? (
               <ThemedText type="small">{t('no_plan')}</ThemedText>
             ) : data.plan.status !== 'active' ? (
               <ThemedText type="small">{t(`plan_status_${data.plan.status}` as StringKey)}</ThemedText>
             ) : data.today.length === 0 ? (
-              <ThemedText type="small">{t('no_workout_today')}</ThemedText>
+              <ThemedText type="subtitle">{t('no_workout_today')}</ThemedText>
             ) : (
               data.today.map((w) => (
                 <View key={w.id}>
-                  <ThemedText type="subtitle">{wt(w)}</ThemedText>
-                  <ThemedText type="small">{target(w)}</ThemedText>
+                  <ThemedText type="title">{wt(w)}</ThemedText>
+                  <ThemedText>{target(w)}</ThemedText>
                 </View>
               ))
             )}
           </Card>
 
-          <Card title={t('current_goal')}>
-            <ThemedText type="subtitle">{goal ? t(goal.goal_type as StringKey) : t('no_goal')}</ThemedText>
-            {goal && !data?.plan && <ThemedText type="small" themeColor="textSecondary">{t('goal_pending')}</ThemedText>}
-            {goal?.target_time_s ? <ThemedText type="small">{formatDuration(goal.target_time_s)}</ThemedText> : null}
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('level')}: {lvl?.overall_level ? t(`lvl_${lvl.overall_level}` as StringKey) : t('not_assessed')}
-              {lvl?.status === 'provisional' ? ` (${t('provisional')})` : ''}
-            </ThemedText>
-            {race !== null && (
-              <ThemedText type="small">
-                {t('race_countdown')}: {race > 0 ? t('days_left', { n: race }) : race === 0 ? t('race_today') : t('race_passed')}
-              </ThemedText>
-            )}
+          <Card>
+            <View style={styles.stats}>
+              <Stat label={t('weekly_distance')} value={`${formatKm(data?.weekDistanceM ?? 0)} ${t('unit_km')}`} />
+              <Stat
+                label={t('completion_rate')}
+                value={data?.completion ? `${Math.round((100 * data.completion.done) / data.completion.due)}%` : '–'}
+              />
+              <Stat
+                label={t('plan_progress')}
+                value={data?.progress ? `${Math.round((100 * data.progress.done) / data.progress.total)}%` : '–'}
+              />
+            </View>
           </Card>
 
-          <View style={styles.stats}>
-            <Stat label={t('weekly_distance')} value={`${formatKm(data?.weekDistanceM ?? 0)} ${t('unit_km')}`} />
-            <Stat
-              label={t('completion_rate')}
-              value={data?.completion ? `${Math.round((100 * data.completion.done) / data.completion.due)}%` : '–'}
-            />
-            <Stat
-              label={t('plan_progress')}
-              value={data?.progress ? `${Math.round((100 * data.progress.done) / data.progress.total)}%` : '–'}
-            />
-          </View>
-
           {!!data?.week.length && (
-            <Card title={t('this_week')}>
-              {data.week.map((w) => (
-                <View key={w.id} style={styles.line}>
-                  <ThemedText type="small" themeColor="textSecondary">{formatDay(w.scheduled_date, locale)}</ThemedText>
-                  <ThemedText type="small">{wt(w)}{target(w) ? ` · ${target(w)}` : ''}</ThemedText>
-                </View>
-              ))}
-            </Card>
+            <View style={styles.weekRow}>
+              {Array.from({ length: 7 }, (_, i) => addDays(weekRange().start, i)).map((d) => {
+                const ws = data.week.filter((w) => w.scheduled_date === d && w.workout_type !== 'rest_day');
+                const isToday = d === todayStr();
+                return (
+                  <ThemedView key={d} type={isToday ? 'accent' : 'backgroundElement'} style={styles.day}>
+                    <ThemedText type="smallBold" themeColor={isToday ? 'accentText' : 'textSecondary'}>
+                      {formatWeekday(d, locale)}
+                    </ThemedText>
+                    <ThemedText type="small" themeColor={isToday ? 'accentText' : 'text'}>
+                      {ws.length ? ws.map(wt).join(' + ') : '–'}
+                    </ThemedText>
+                  </ThemedView>
+                );
+              })}
+            </View>
           )}
+
+          <Card title={t('current_goal')}>
+            <View style={styles.goalRow}>
+              <View style={styles.flex}>
+                <ThemedText type="subtitle">{goal ? t(goal.goal_type as StringKey) : t('no_goal')}</ThemedText>
+                {goal && !data?.plan && <ThemedText type="small" themeColor="textSecondary">{t('goal_pending')}</ThemedText>}
+                {goal?.target_time_s ? <ThemedText type="small">{formatDuration(goal.target_time_s)}</ThemedText> : null}
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t('level')}: {lvl?.overall_level ? t(`lvl_${lvl.overall_level}` as StringKey) : t('not_assessed')}
+                  {lvl?.status === 'provisional' ? ` (${t('provisional')})` : ''}
+                </ThemedText>
+              </View>
+              {race !== null && (
+                <View style={styles.countdown}>
+                  <ThemedText type="title">{race >= 0 ? race : '–'}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {race >= 0 ? t('race_countdown') : t('race_passed')}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+          </Card>
 
           <Card title={t('history')}>
             {data && data.history.length === 0 && <ThemedText type="small">{t('no_history')}</ThemedText>}
@@ -141,6 +158,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
+  hero: { padding: Spacing.four, gap: Spacing.three },
+  weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  day: { flexGrow: 1, flexBasis: 88, padding: Spacing.two, borderRadius: Spacing.two, gap: Spacing.half },
+  goalRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center' },
+  countdown: { alignItems: 'center' },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
   flex: { flex: 1 },
 });

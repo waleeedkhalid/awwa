@@ -75,7 +75,7 @@ export default function PlanScreen() {
 
           {plan && (
             <>
-              <ThemedText type="small">{t(`plan_status_${plan.status}` as StringKey)}</ThemedText>
+              <ThemedText type="subtitle">{t(`plan_status_${plan.status}` as StringKey)}</ThemedText>
               <View style={styles.wrap}>
                 {plan.status === 'active' && <Chip label={t('pause_plan')} onPress={() => run(api.pausePlan(plan.id))} />}
                 {plan.status === 'paused' && <Chip label={t('resume_plan')} onPress={() => run(api.resumePlan(plan.id))} />}
@@ -88,14 +88,16 @@ export default function PlanScreen() {
                   {w.workouts.map((x) => {
                     const movable = plan.status === 'active' && x.scheduled_date >= today && x.workout_type !== 'rest_day';
                     return (
-                      <View key={x.id} style={styles.gap}>
+                      <View key={x.id} style={[styles.gap, x.scheduled_date < today && styles.past]}>
+                        <ThemedView type={x.scheduled_date === today ? 'accent' : 'backgroundElement'} style={styles.rowBox}>
                         <Pressable disabled={!movable} onPress={() => setOpen(open === x.id ? null : x.id)} style={styles.line}>
-                          <ThemedText type="small" themeColor="textSecondary">{formatDay(x.scheduled_date, locale)}</ThemedText>
-                          <ThemedText type="small" style={styles.flex}>
+                          <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'textSecondary'} style={styles.date}>{formatDay(x.scheduled_date, locale)}</ThemedText>
+                          <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'text'} style={styles.flex}>
                             {t(`wt_${x.workout_type}` as StringKey)}
                             {target(x.target_distance_m, x.target_duration_s) ? ` · ${target(x.target_distance_m, x.target_duration_s)}` : ''}
                           </ThemedText>
                         </Pressable>
+                        </ThemedView>
                         {open === x.id && (
                           <View style={styles.wrap}>
                             <ThemedText type="small">{t('move_to')}</ThemedText>
@@ -126,5 +128,8 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', alignItems: 'center' },
   gap: { gap: Spacing.two },
   line: { flexDirection: 'row', gap: Spacing.three },
+  rowBox: { padding: Spacing.two, borderRadius: Spacing.two },
+  date: { width: 96 },
+  past: { opacity: 0.55 },
   flex: { flex: 1 },
 });
