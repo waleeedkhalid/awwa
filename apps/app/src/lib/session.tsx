@@ -1,9 +1,30 @@
 import type { Session } from '@supabase/supabase-js';
-import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from 'react';
+import { I18nManager, Platform } from 'react-native';
 
+import { translate, type Locale, type StringKey } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 
-type SessionState = { session: Session | null; loading: boolean };
+type Profile = { locale: Locale; onboarding_completed_at: string | null };
+
+type SessionState = {
+  session: Session | null;
+  profile: Profile | null;
+  loading: boolean;
+  locale: Locale;
+  isRTL: boolean;
+  setLocale: (l: Locale) => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  t: (key: StringKey, vars?: Record<string, string | number>) => string;
+};
 
 const SessionContext = createContext<SessionState | null>(null);
 
@@ -14,15 +35,92 @@ export function useSession() {
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
-  const [state, setState] = useState<SessionState>({ session: null, loading: true });
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
+  const [locale, setLocaleState] = useState<Locale>('en');
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setState({ session: data.session, loading: false }));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setState({ session, loading: false }),
-    );
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
+  const userId = session?.user.id;
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
+    const { data } = await supabase
+      .from('profiles')
+      .select('locale, onboarding_completed_at')
+      .eq('id', userId)
+      .single();
+    if (data) {
+      setProfile(data);
+      setLocaleState(data.locale);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    supabase
+      .from('profiles')
+      .select('locale, onboarding_completed_at')
+      .eq('id', userId)
+      .single()
+      .then(({ data }) => {
+        if (!alive) return;
+        if (data) {
+          setProfile(data);
+          setLocaleState(data.locale);
+        }
+        setProfileUserId(userId);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+
+  const profileReady = !userId || profileUserId === userId;
+  const currentProfile = userId ? profile : null;
+
+  const isRTL = locale === 'ar';
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+      document.documentElement.lang = locale;
+    } else if (I18nManager.isRTL !== isRTL) {
+      I18nManager.allowRTL(isRTL);
+      I18nManager.forceRTL(isRTL); // applies on next app launch
+    }
+  }, [isRTL, locale]);
+
+  const setLocale = useCallback(
+    async (l: Locale) => {
+      setLocaleState(l);
+      if (userId) await supabase.from('profiles').update({ locale: l }).eq('id', userId);
+    },
+    [userId],
+  );
+
+  const value = useMemo<SessionState>(
+    () => ({
+      session,
+      profile: currentProfile,
+      loading: !authReady || !profileReady,
+      locale,
+      isRTL,
+      setLocale,
+      refreshProfile,
+      t: (key, vars) => translate(locale, key, vars),
+    }),
+    [session, currentProfile, authReady, profileReady, locale, isRTL, setLocale, refreshProfile],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

@@ -1,0 +1,299 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { parseDate, parseDuration, parseNumber, type StringKey } from '@/lib/i18n';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+
+const GOALS = ['start_running', 'general_fitness', 'race_5k', 'race_10k', 'half_marathon', 'marathon'] as const;
+type Goal = (typeof GOALS)[number];
+const RACE_GOALS: Goal[] = ['race_5k', 'race_10k', 'half_marathon', 'marathon'];
+const DAY_ORDER = [7, 1, 2, 3, 4, 5, 6]; // ISO weekday, week starts Sunday
+const QUESTIONS = ['injuries', 'limitations', 'medical', 'symptoms', 'illness', 'fatigue'] as const;
+const STEPS = 6;
+
+type Form = {
+  consent: boolean;
+  birthYear: string;
+  gender: '' | 'male' | 'female';
+  weight: string;
+  height: string;
+  newRunner: boolean;
+  months: string;
+  weeklyKm: string;
+  longestKm: string;
+  injuries: string;
+  resKm: string;
+  resTime: string;
+  resDate: string;
+  goal: Goal | null;
+  targetTime: string;
+  raceDate: string;
+  days: number[];
+  longDay: number | null;
+  answers: Partial<Record<(typeof QUESTIONS)[number], boolean>>;
+};
+
+const initial: Form = {
+  consent: false, birthYear: '', gender: '', weight: '', height: '', newRunner: false, months: '',
+  weeklyKm: '', longestKm: '', injuries: '', resKm: '', resTime: '', resDate: '', goal: null,
+  targetTime: '', raceDate: '', days: [], longDay: null, answers: {},
+};
+
+export default function Onboarding() {
+  const { t, locale, setLocale, refreshProfile } = useSession();
+  const theme = useTheme();
+  const [step, setStep] = useState(0);
+  const [f, setF] = useState<Form>(initial);
+  const [error, setError] = useState<StringKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+
+  const isRace = !!f.goal && RACE_GOALS.includes(f.goal);
+  const bad = (n: number | null) => Number.isNaN(n);
+
+  function validate(s: number): StringKey | null {
+    if (s === 0 && !f.consent) return 'err_consent';
+    if (s === 1) {
+      const y = Number(f.birthYear.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+      if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) return 'err_year';
+      if ([f.weight, f.height].some((v) => bad(parseNumber(v)))) return 'err_number';
+    }
+    if (s === 2) {
+      if ([f.months, f.weeklyKm, f.longestKm, f.resKm].some((v) => bad(parseNumber(v)))) return 'err_number';
+      const res = [f.resKm, f.resTime, f.resDate].filter((v) => v.trim() !== '').length;
+      if (res !== 0 && res !== 3) return 'err_result';
+      if (bad(parseDuration(f.resTime))) return 'err_time';
+      if (bad(parseDate(f.resDate) as number | null)) return 'err_date';
+      if (parseNumber(f.resKm) === 0) return 'err_number';
+    }
+    if (s === 3) {
+      if (!f.goal) return 'err_number';
+      if (isRace && bad(parseDuration(f.targetTime))) return 'err_time';
+      if (isRace && bad(parseDate(f.raceDate) as number | null)) return 'err_date';
+    }
+    if (s === 4 && f.days.length === 0) return 'err_days';
+    if (s === 5 && QUESTIONS.some((q) => f.answers[q] === undefined)) return 'err_answers';
+    return null;
+  }
+
+  async function next() {
+    const err = validate(step);
+    setError(err);
+    if (err) return;
+    if (step < STEPS - 1) return setStep(step + 1);
+    await submit();
+  }
+
+  async function submit() {
+    setBusy(true);
+    const km = (v: string) => {
+      const n = parseNumber(v);
+      return n === null ? null : Math.round(n * 1000);
+    };
+    const num = (v: string) => parseNumber(v);
+    const targetTime = isRace ? parseDuration(f.targetTime) : null;
+    const hasResult = f.resKm.trim() !== '';
+    const payload = {
+      locale,
+      consent: f.consent,
+      consent_version: '1.0',
+      birth_year: Number(f.birthYear.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))),
+      gender: f.gender,
+      weight_kg: num(f.weight),
+      height_cm: num(f.height),
+      running_experience_months: f.newRunner ? 0 : num(f.months),
+      weekly_distance_m: f.newRunner ? 0 : km(f.weeklyKm),
+      longest_recent_run_m: f.newRunner ? 0 : km(f.longestKm),
+      injuries_limitations: f.injuries.trim(),
+      performance: hasResult
+        ? { distance_m: km(f.resKm), duration_s: parseDuration(f.resTime), result_date: parseDate(f.resDate) }
+        : null,
+      goal: {
+        goal_type: f.goal,
+        goal_mode: targetTime ? 'time' : 'completion',
+        target_time_s: targetTime,
+        race_date: isRace ? parseDate(f.raceDate) : null,
+      },
+      available_days: f.days,
+      preferred_long_run_day: f.longDay,
+      screening: f.answers,
+    };
+    const { error: e } = await supabase.rpc('complete_onboarding', { p: payload });
+    setBusy(false);
+    if (e) return setError('err_save');
+    await refreshProfile(); // route guard moves the user into the app
+  }
+
+  const field = (label: StringKey, key: keyof Form, props?: TextInputProps) => (
+    <View style={styles.field}>
+      <ThemedText type="small">{t(label)}</ThemedText>
+      <TextInput
+        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected, textAlign: 'auto' }]}
+        value={f[key] as string}
+        onChangeText={(v) => set(key, v as never)}
+        placeholderTextColor={theme.textSecondary}
+        {...props}
+      />
+    </View>
+  );
+
+  const chip = (label: string, selected: boolean, onPress: () => void, key?: string | number) => (
+    <Pressable
+      key={key ?? label}
+      onPress={onPress}
+      style={[styles.chip, { backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement, borderColor: selected ? theme.text : 'transparent' }]}>
+      <ThemedText type="small">{label}</ThemedText>
+    </Pressable>
+  );
+
+  return (
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safe}>
+        <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+          <View style={styles.top}>
+            <ThemedText type="small" themeColor="textSecondary">{t('step_of', { n: step + 1, total: STEPS })}</ThemedText>
+            <Pressable onPress={() => supabase.auth.signOut()}>
+              <ThemedText type="small" themeColor="textSecondary">{t('sign_out')}</ThemedText>
+            </Pressable>
+          </View>
+
+          {step === 0 && (
+            <>
+              <ThemedText type="subtitle">{t('welcome')}</ThemedText>
+              <ThemedText type="small">{t('language')}</ThemedText>
+              <View style={styles.row}>
+                {chip('English', locale === 'en', () => setLocale('en'))}
+                {chip('العربية', locale === 'ar', () => setLocale('ar'))}
+              </View>
+              <Pressable style={styles.row} onPress={() => set('consent', !f.consent)}>
+                <ThemedText>{f.consent ? '☑' : '☐'}</ThemedText>
+                <ThemedText type="small" style={styles.flex}>{t('consent')}</ThemedText>
+              </Pressable>
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              <ThemedText type="subtitle">{t('about')}</ThemedText>
+              {field('birth_year', 'birthYear', { keyboardType: 'number-pad', maxLength: 4 })}
+              <ThemedText type="small">{t('gender')}</ThemedText>
+              <View style={styles.row}>
+                {chip(t('male'), f.gender === 'male', () => set('gender', f.gender === 'male' ? '' : 'male'))}
+                {chip(t('female'), f.gender === 'female', () => set('gender', f.gender === 'female' ? '' : 'female'))}
+              </View>
+              {field('weight', 'weight', { keyboardType: 'decimal-pad' })}
+              {field('height', 'height', { keyboardType: 'decimal-pad' })}
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <ThemedText type="subtitle">{t('background')}</ThemedText>
+              {chip(t('new_runner'), f.newRunner, () => set('newRunner', !f.newRunner))}
+              {!f.newRunner && (
+                <>
+                  {field('months', 'months', { keyboardType: 'number-pad' })}
+                  {field('weekly_km', 'weeklyKm', { keyboardType: 'decimal-pad' })}
+                  {field('longest_km', 'longestKm', { keyboardType: 'decimal-pad' })}
+                </>
+              )}
+              {field('injuries', 'injuries', { multiline: true })}
+              <ThemedText type="smallBold">{t('recent_result')}</ThemedText>
+              {field('result_km', 'resKm', { keyboardType: 'decimal-pad' })}
+              {field('result_time', 'resTime', { placeholder: '25:30' })}
+              {field('result_date', 'resDate', { placeholder: '2026-11-20' })}
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <ThemedText type="subtitle">{t('goal')}</ThemedText>
+              <View style={styles.wrap}>
+                {GOALS.map((g) => chip(t(g), f.goal === g, () => set('goal', g)))}
+              </View>
+              {isRace && (
+                <>
+                  {field('target_time', 'targetTime', { placeholder: '50:00' })}
+                  {field('race_date', 'raceDate', { placeholder: '2027-02-20' })}
+                </>
+              )}
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              <ThemedText type="subtitle">{t('availability')}</ThemedText>
+              <ThemedText type="small">{t('pick_days')}</ThemedText>
+              <View style={styles.wrap}>
+                {DAY_ORDER.map((d) =>
+                  chip(t(`day_${d}` as StringKey), f.days.includes(d), () => {
+                    const days = f.days.includes(d) ? f.days.filter((x) => x !== d) : [...f.days, d];
+                    setF((p) => ({ ...p, days, longDay: days.includes(p.longDay ?? -1) ? p.longDay : null }));
+                  }),
+                )}
+              </View>
+              {f.days.length > 0 && (
+                <>
+                  <ThemedText type="small">{t('long_day')}</ThemedText>
+                  <View style={styles.wrap}>
+                    {DAY_ORDER.filter((d) => f.days.includes(d)).map((d) =>
+                      chip(t(`day_${d}` as StringKey), f.longDay === d, () => set('longDay', f.longDay === d ? null : d)),
+                    )}
+                  </View>
+                </>
+              )}
+            </>
+          )}
+
+          {step === 5 && (
+            <>
+              <ThemedText type="subtitle">{t('health')}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">{t('disclaimer')}</ThemedText>
+              {QUESTIONS.map((q) => (
+                <View key={q} style={styles.field}>
+                  <ThemedText type="small">{t(`q_${q}` as StringKey)}</ThemedText>
+                  <View style={styles.row}>
+                    {chip(t('yes'), f.answers[q] === true, () => set('answers', { ...f.answers, [q]: true }))}
+                    {chip(t('no'), f.answers[q] === false, () => set('answers', { ...f.answers, [q]: false }))}
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
+
+          {error && <ThemedText type="small" style={styles.error}>{t(error)}</ThemedText>}
+
+          <View style={styles.row}>
+            {step > 0 && chip(t('back'), false, () => { setError(null); setStep(step - 1); })}
+            <Pressable style={[styles.primary, { backgroundColor: theme.text }]} onPress={next} disabled={busy}>
+              <ThemedText style={{ color: theme.background }}>
+                {busy ? '…' : step === STEPS - 1 ? t('finish') : t('next')}
+              </ThemedText>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center' },
+  safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
+  form: { padding: Spacing.four, gap: Spacing.three },
+  top: { flexDirection: 'row', justifyContent: 'space-between' },
+  field: { gap: Spacing.one },
+  input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
+  row: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', flexWrap: 'wrap' },
+  wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
+  flex: { flex: 1 },
+  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999, borderWidth: 1 },
+  primary: { flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
+  error: { color: '#d33' },
+});

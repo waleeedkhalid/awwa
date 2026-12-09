@@ -491,6 +491,7 @@ export type Database = {
           injuries_limitations: string | null
           longest_recent_run_m: number | null
           running_experience: string | null
+          running_experience_months: number | null
           updated_at: string
           user_id: string
           weekly_distance_m: number | null
@@ -501,6 +502,7 @@ export type Database = {
           injuries_limitations?: string | null
           longest_recent_run_m?: number | null
           running_experience?: string | null
+          running_experience_months?: number | null
           updated_at?: string
           user_id: string
           weekly_distance_m?: number | null
@@ -510,6 +512,7 @@ export type Database = {
           injuries_limitations?: string | null
           longest_recent_run_m?: number | null
           running_experience?: string | null
+          running_experience_months?: number | null
           updated_at?: string
           user_id?: string
           weekly_distance_m?: number | null
@@ -850,7 +853,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      complete_onboarding: { Args: { p: Json }; Returns: undefined }
     }
     Enums: {
       adjustment_scope:

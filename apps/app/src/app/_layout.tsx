@@ -20,15 +20,21 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session, loading } = useSession();
+  const { session, profile, loading } = useSession();
   if (loading) return null;
+
+  const signedIn = !!session;
+  const onboarded = !!profile?.onboarding_completed_at;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={signedIn && onboarded}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
     </Stack>
