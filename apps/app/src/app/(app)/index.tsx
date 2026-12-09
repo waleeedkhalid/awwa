@@ -43,7 +43,7 @@ export default function Dashboard() {
           {failed && <ThemedText type="small">{t('load_failed')}</ThemedText>}
 
           {!!data?.alerts.length && (
-            <Card title={t('safety_alerts')} style={styles.alert}>
+            <Card title={t('safety_alerts')} tone="danger">
               <ThemedText type="small">{t('safety_alert_text')}</ThemedText>
             </Card>
           )}
@@ -59,9 +59,13 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {!!data?.missed && <ThemedText type="small">{t('missed_workouts', { n: data.missed })}</ThemedText>}
+          {!!data?.missed && (
+            <Card tone="warning">
+              <ThemedText type="small">{t('missed_workouts', { n: data.missed })}</ThemedText>
+            </Card>
+          )}
 
-          <Card title={t('today')}>
+          <Card title={t('today')} tone="accent">
             {!data?.plan ? (
               <ThemedText type="small">{t('no_plan')}</ThemedText>
             ) : data.plan.status !== 'active' ? (
@@ -72,7 +76,7 @@ export default function Dashboard() {
               data.today.map((w) => (
                 <View key={w.id}>
                   <ThemedText type="subtitle">{wt(w)}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">{target(w)}</ThemedText>
+                  <ThemedText type="small">{target(w)}</ThemedText>
                 </View>
               ))
             )}
@@ -139,5 +143,4 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
   flex: { flex: 1 },
-  alert: { borderWidth: 1, borderColor: '#d33' },
 });

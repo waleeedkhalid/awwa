@@ -28,14 +28,17 @@ export default function PlanScreen() {
         .then((v) => {
           setView(v);
           setLoaded(true);
-          posthog?.capture('plan_viewed', { status: v.plan?.status ?? 'none', weeks: v.weeks.length });
+          return v;
         })
-        .catch(() => setLoaded(true)),
+        .catch(() => {
+          setLoaded(true);
+          return null;
+        }),
     [],
   );
   useFocusEffect(
     useCallback(() => {
-      load();
+      load().then((v) => v && posthog?.capture('plan_viewed', { status: v.plan?.status ?? 'none', weeks: v.weeks.length }));
     }, [load]),
   );
 
@@ -78,7 +81,7 @@ export default function PlanScreen() {
                 {plan.status === 'paused' && <Chip label={t('resume_plan')} onPress={() => run(api.resumePlan(plan.id))} />}
                 <Chip label={t('cancel_plan')} onPress={confirmCancel} />
               </View>
-              {error && <ThemedText type="small" style={styles.error}>{t(error)}</ThemedText>}
+              {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
 
               {view.weeks.map((w) => (
                 <Card key={w.weekNo} title={t('week_n', { n: w.weekNo })}>
@@ -124,5 +127,4 @@ const styles = StyleSheet.create({
   gap: { gap: Spacing.two },
   line: { flexDirection: 'row', gap: Spacing.three },
   flex: { flex: 1 },
-  error: { color: '#d33' },
 });

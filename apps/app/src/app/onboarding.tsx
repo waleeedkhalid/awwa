@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -164,12 +165,7 @@ export default function Onboarding() {
   );
 
   const chip = (label: string, selected: boolean, onPress: () => void, key?: string | number) => (
-    <Pressable
-      key={key ?? label}
-      onPress={onPress}
-      style={[styles.chip, { backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement, borderColor: selected ? theme.text : 'transparent' }]}>
-      <ThemedText type="small">{label}</ThemedText>
-    </Pressable>
+    <Chip key={key ?? label} label={label} selected={selected} onPress={onPress} />
   );
 
   return (
@@ -287,12 +283,12 @@ export default function Onboarding() {
             </>
           )}
 
-          {error && <ThemedText type="small" style={styles.error}>{t(error)}</ThemedText>}
+          {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
 
           <View style={styles.row}>
             {step > 0 && chip(t('back'), false, () => { setError(null); setStep(step - 1); })}
-            <Pressable style={[styles.primary, { backgroundColor: theme.text }]} onPress={next} disabled={busy}>
-              <ThemedText style={{ color: theme.background }}>
+            <Pressable style={[styles.primary, { backgroundColor: theme.accent }]} onPress={next} disabled={busy}>
+              <ThemedText themeColor="accentText">
                 {busy ? '…' : step === STEPS - 1 ? t('finish') : t('next')}
               </ThemedText>
             </Pressable>
@@ -313,7 +309,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   flex: { flex: 1 },
-  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999, borderWidth: 1 },
   primary: { flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
-  error: { color: '#d33' },
 });

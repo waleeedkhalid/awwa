@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
+import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -92,12 +93,7 @@ export default function LogWorkout() {
   }
 
   const chip = (label: string, selected: boolean, onPress: () => void, key?: string | number) => (
-    <Pressable
-      key={key ?? label}
-      onPress={onPress}
-      style={[styles.chip, { backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement, borderColor: selected ? theme.text : 'transparent' }]}>
-      <ThemedText type="small">{label}</ThemedText>
-    </Pressable>
+    <Chip key={key ?? label} label={label} selected={selected} onPress={onPress} />
   );
 
   const input = (label: StringKey, value: string, onChange: (v: string) => void, extra?: object) => (
@@ -166,11 +162,11 @@ export default function LogWorkout() {
             {pain && input('pain_details', painText, setPainText, { multiline: true })}
           </Card>
 
-          {error && <ThemedText type="small" style={styles.error}>{t(error)}</ThemedText>}
+          {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
           {notice && <ThemedText type="small">{t(notice)}</ThemedText>}
 
-          <Pressable style={[styles.primary, { backgroundColor: theme.text }]} onPress={save} disabled={busy}>
-            <ThemedText style={{ color: theme.background }}>{busy ? '…' : t('save')}</ThemedText>
+          <Pressable style={[styles.primary, { backgroundColor: theme.accent }]} onPress={save} disabled={busy}>
+            <ThemedText themeColor="accentText">{busy ? '…' : t('save')}</ThemedText>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -185,7 +181,5 @@ const styles = StyleSheet.create({
   field: { gap: Spacing.one },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
-  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999, borderWidth: 1 },
   primary: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
-  error: { color: '#d33' },
 });

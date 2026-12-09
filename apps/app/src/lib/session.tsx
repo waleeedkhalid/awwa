@@ -118,11 +118,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const setLocale = useCallback(
     async (l: Locale) => {
+      if (l === locale) return;
       setLocaleState(l);
       posthog?.capture('language_changed', { locale: l, signed_in: !!userId });
       if (userId) await supabase.from('profiles').update({ locale: l }).eq('id', userId);
     },
-    [userId],
+    [userId, locale],
   );
 
   const value = useMemo<SessionState>(

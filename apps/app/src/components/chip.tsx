@@ -9,15 +9,12 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.chip,
-        { backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement, borderColor: selected ? theme.text : 'transparent' },
-      ]}>
-      <ThemedText type="small">{label}</ThemedText>
+      style={[styles.chip, { backgroundColor: selected ? theme.accent : theme.backgroundElement }]}>
+      <ThemedText type="small" themeColor={selected ? 'accentText' : 'text'}>{label}</ThemedText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999, borderWidth: 1 },
+  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999 },
 });

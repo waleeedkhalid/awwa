@@ -79,8 +79,8 @@ export default function SignIn() {
           onChangeText={setPassword}
         />
         {message && <ThemedText type="small">{message.key ? t(message.key) : message.text}</ThemedText>}
-        <Pressable style={[styles.button, { borderColor: theme.backgroundSelected }]} onPress={submit} disabled={busy || !email || !password}>
-          <ThemedText>{busy ? '…' : t(mode === 'sign-in' ? 'sign_in' : 'sign_up')}</ThemedText>
+        <Pressable style={[styles.button, { backgroundColor: theme.accent }]} onPress={submit} disabled={busy || !email || !password}>
+          <ThemedText themeColor="accentText">{busy ? '…' : t(mode === 'sign-in' ? 'sign_in' : 'sign_up')}</ThemedText>
         </Pressable>
         <Pressable onPress={() => setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
           <ThemedText type="small">{t(mode === 'sign-in' ? 'no_account' : 'have_account')}</ThemedText>
@@ -100,5 +100,5 @@ const styles = StyleSheet.create({
   form: { width: '100%', maxWidth: MaxContentWidth / 2, padding: Spacing.four, gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.two },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
-  button: { alignItems: 'center', padding: Spacing.three, borderRadius: 8, borderWidth: 1 },
+  button: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
 });

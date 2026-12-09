@@ -3,11 +3,21 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-export function Card({ title, children, style }: ViewProps & { title?: string }) {
+type Tone = 'accent' | 'danger' | 'warning';
+
+export function Card({ title, tone, children, style }: ViewProps & { title?: string; tone?: Tone }) {
+  const theme = useTheme();
+  const toned =
+    tone === 'accent'
+      ? { backgroundColor: theme.accent }
+      : tone
+        ? { borderWidth: 2, borderColor: theme[tone] }
+        : null;
   return (
-    <ThemedView type="backgroundElement" style={[styles.card, style]}>
-      {title && <ThemedText type="smallBold" themeColor="textSecondary">{title}</ThemedText>}
+    <ThemedView type="backgroundElement" style={[styles.card, toned, style]}>
+      {title && <ThemedText type="smallBold" themeColor={tone === 'accent' ? 'accentText' : 'textSecondary'}>{title}</ThemedText>}
       {children}
     </ThemedView>
   );
