@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -71,7 +72,11 @@ export default function HomeScreen() {
           />
         </ThemedView>
 
-        <Pressable onPress={() => supabase.auth.signOut()}>
+        <Pressable
+          onPress={() => {
+            posthog?.capture('signed_out');
+            supabase.auth.signOut();
+          }}>
           <ThemedText type="small">{t('sign_out')}</ThemedText>
         </Pressable>
         <Pressable onPress={confirmDelete}>

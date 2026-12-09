@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { posthog } from '@/lib/posthog';
 import { supabase } from '@/lib/supabase';
 
 type Mode = 'sign-in' | 'sign-up';
@@ -25,13 +26,22 @@ export default function SignIn() {
         ? await supabase.auth.signInWithPassword(creds)
         : await supabase.auth.signUp(creds);
     setBusy(false);
-    if (error) setMessage(error.message);
-    else if (mode === 'sign-up' && !data.session) setMessage('Check your email to confirm your account.');
+    if (error) {
+      posthog?.capture('auth_failed', { mode, error_code: error.code ?? null, error_status: error.status ?? null });
+      posthog?.logger.warn('auth attempt failed', { mode, error_code: error.code ?? null, error_status: error.status ?? null });
+      setMessage(error.message);
+    } else {
+      posthog?.capture(mode === 'sign-up' ? 'sign_up_completed' : 'sign_in_completed', {
+        email_confirmation_required: mode === 'sign-up' && !data.session,
+      });
+      if (mode === 'sign-up' && !data.session) setMessage('Check your email to confirm your account.');
+    }
   }
 
   async function resetPassword() {
     if (!email.trim()) return setMessage('Enter your email first.');
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    if (!error) posthog?.capture('password_reset_requested');
     setMessage(error ? error.message : 'Password reset email sent.');
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDate, parseDuration, parseNumber, type StringKey } from '@/lib/i18n';
+import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -52,6 +53,9 @@ export default function Onboarding() {
   const [f, setF] = useState<Form>(initial);
   const [error, setError] = useState<StringKey | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    posthog?.capture('onboarding_started');
+  }, []);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
 
   const isRace = !!f.goal && RACE_GOALS.includes(f.goal);
@@ -86,7 +90,10 @@ export default function Onboarding() {
     const err = validate(step);
     setError(err);
     if (err) return;
-    if (step < STEPS - 1) return setStep(step + 1);
+    if (step < STEPS - 1) {
+      posthog?.capture('onboarding_step_completed', { step: step + 1, total_steps: STEPS });
+      return setStep(step + 1);
+    }
     await submit();
   }
 
@@ -126,7 +133,20 @@ export default function Onboarding() {
     };
     const { error: e } = await supabase.rpc('complete_onboarding', { p: payload });
     setBusy(false);
-    if (e) return setError('err_save');
+    if (e) {
+      posthog?.capture('onboarding_failed', { error_code: e.code ?? null });
+      posthog?.logger.error('onboarding save failed', { error_code: e.code ?? null });
+      return setError('err_save');
+    }
+    posthog?.capture('onboarding_completed', {
+      goal_type: f.goal,
+      goal_mode: payload.goal.goal_mode,
+      is_new_runner: f.newRunner,
+      has_recent_result: hasResult,
+      available_days_count: f.days.length,
+      locale,
+    });
+    posthog?.logger.info('onboarding saved', { goal_type: f.goal, goal_mode: payload.goal.goal_mode });
     await refreshProfile(); // route guard moves the user into the app
   }
 

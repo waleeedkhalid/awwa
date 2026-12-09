@@ -5,12 +5,14 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
 import { I18nManager, Platform } from 'react-native';
 
 import { translate, type Locale, type StringKey } from '@/lib/i18n';
+import { posthog } from '@/lib/posthog';
 import { supabase } from '@/lib/supabase';
 
 type Profile = { locale: Locale; onboarding_completed_at: string | null };
@@ -51,6 +53,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }, []);
 
   const userId = session?.user.id;
+  const userEmail = session?.user.email;
+
+  // Identify with the stable Supabase user id once the user is known; reset on sign-out.
+  const identifiedUserId = useRef<string | null>(null);
+  useEffect(() => {
+    if (userId) {
+      if (identifiedUserId.current === userId) return;
+      identifiedUserId.current = userId;
+      posthog?.identify(userId, userEmail ? { email: userEmail } : undefined);
+    } else if (authReady && identifiedUserId.current) {
+      identifiedUserId.current = null;
+      posthog?.reset();
+    }
+  }, [userId, userEmail, authReady]);
 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
