@@ -1,21 +1,21 @@
 import Constants from 'expo-constants';
 import PostHog from 'posthog-react-native';
 
-// Read the project token optionally from app.config.js extras and never construct PostHog
-// with a placeholder token when POSTHOG_PROJECT_TOKEN is unset.
-const rawProjectToken = Constants.expoConfig?.extra?.posthogProjectToken as string | undefined;
+// Read the project token from the inlined EXPO_PUBLIC_ env and never construct PostHog
+// with a placeholder token when EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN is unset.
+const rawProjectToken = process.env.EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const token = rawProjectToken?.trim() || undefined;
-const rawHost = Constants.expoConfig?.extra?.posthogHost as string | undefined;
+const rawHost = process.env.EXPO_PUBLIC_POSTHOG_HOST;
 const host = rawHost?.trim() || undefined;
 
 if (!token && __DEV__) {
   console.error(
-    'POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured',
+    'EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN is configured',
   );
 }
 
 /**
- * PostHog client instance. `null` when POSTHOG_PROJECT_TOKEN is unset, so call sites
+ * PostHog client instance. `null` when EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN is unset, so call sites
  * import it and use optional chaining: `posthog?.capture(...)`.
  */
 export const posthog: PostHog | null = token
