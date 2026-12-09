@@ -10,6 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { addDays, formatDay, formatDuration, formatKm, todayStr } from '@/lib/dates';
 import { api } from '@/lib/api';
+import { posthog } from '@/lib/posthog';
 import { fetchPlan, type PlanView } from '@/lib/plan';
 import type { StringKey } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
@@ -27,6 +28,7 @@ export default function PlanScreen() {
         .then((v) => {
           setView(v);
           setLoaded(true);
+          posthog?.capture('plan_viewed', { status: v.plan?.status ?? 'none', weeks: v.weeks.length });
         })
         .catch(() => setLoaded(true)),
     [],
