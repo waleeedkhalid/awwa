@@ -9,11 +9,14 @@ if (!url || !key) {
   throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_KEY (see apps/app/.env.example)');
 }
 
+// Expo Router renders web routes in Node first, where AsyncStorage's web shim needs `window`.
+const server = Platform.OS === 'web' && typeof window === 'undefined';
+
 export const supabase = createClient<Database>(url, key, {
   auth: {
-    storage: AsyncStorage,
-    autoRefreshToken: true,
-    persistSession: true,
+    storage: server ? undefined : AsyncStorage,
+    autoRefreshToken: !server,
+    persistSession: !server,
     detectSessionInUrl: Platform.OS === 'web',
   },
 });
