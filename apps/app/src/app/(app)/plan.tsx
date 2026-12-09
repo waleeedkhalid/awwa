@@ -1,0 +1,126 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Card } from '@/components/card';
+import { Chip } from '@/components/chip';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { addDays, formatDay, formatDuration, formatKm, todayStr } from '@/lib/dates';
+import { api } from '@/lib/api';
+import { fetchPlan, type PlanView } from '@/lib/plan';
+import type { StringKey } from '@/lib/i18n';
+import { useSession } from '@/lib/session';
+
+export default function PlanScreen() {
+  const { t, locale } = useSession();
+  const [view, setView] = useState<PlanView | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [error, setError] = useState<StringKey | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  const load = useCallback(
+    () =>
+      fetchPlan()
+        .then((v) => {
+          setView(v);
+          setLoaded(true);
+        })
+        .catch(() => setLoaded(true)),
+    [],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  async function run(call: PromiseLike<{ error: unknown }>) {
+    const { error: e } = await call;
+    setError(e ? 'err_blocked' : null);
+    setOpen(null);
+    load();
+  }
+
+  function confirmCancel() {
+    if (!view?.plan) return;
+    const id = view.plan.id;
+    if (Platform.OS === 'web') {
+      if (window.confirm(t('cancel_confirm'))) run(api.cancelPlan(id));
+      return;
+    }
+    Alert.alert(t('cancel_plan'), t('cancel_confirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('cancel_plan'), style: 'destructive', onPress: () => run(api.cancelPlan(id)) },
+    ]);
+  }
+
+  const plan = view?.plan;
+  const today = todayStr();
+  const target = (d: number | null, s: number | null) =>
+    [d ? `${formatKm(d)} ${t('unit_km')}` : null, s ? formatDuration(s) : null].filter(Boolean).join(' · ');
+
+  return (
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safe}>
+        <ScrollView contentContainerStyle={styles.content}>
+          {loaded && !plan && <ThemedText type="small">{t('no_plan')}</ThemedText>}
+
+          {plan && (
+            <>
+              <ThemedText type="small">{t(`plan_status_${plan.status}` as StringKey)}</ThemedText>
+              <View style={styles.wrap}>
+                {plan.status === 'active' && <Chip label={t('pause_plan')} onPress={() => run(api.pausePlan(plan.id))} />}
+                {plan.status === 'paused' && <Chip label={t('resume_plan')} onPress={() => run(api.resumePlan(plan.id))} />}
+                <Chip label={t('cancel_plan')} onPress={confirmCancel} />
+              </View>
+              {error && <ThemedText type="small" style={styles.error}>{t(error)}</ThemedText>}
+
+              {view.weeks.map((w) => (
+                <Card key={w.weekNo} title={t('week_n', { n: w.weekNo })}>
+                  {w.workouts.map((x) => {
+                    const movable = plan.status === 'active' && x.scheduled_date >= today && x.workout_type !== 'rest_day';
+                    return (
+                      <View key={x.id} style={styles.gap}>
+                        <Pressable disabled={!movable} onPress={() => setOpen(open === x.id ? null : x.id)} style={styles.line}>
+                          <ThemedText type="small" themeColor="textSecondary">{formatDay(x.scheduled_date, locale)}</ThemedText>
+                          <ThemedText type="small" style={styles.flex}>
+                            {t(`wt_${x.workout_type}` as StringKey)}
+                            {target(x.target_distance_m, x.target_duration_s) ? ` · ${target(x.target_distance_m, x.target_duration_s)}` : ''}
+                          </ThemedText>
+                        </Pressable>
+                        {open === x.id && (
+                          <View style={styles.wrap}>
+                            <ThemedText type="small">{t('move_to')}</ThemedText>
+                            {Array.from({ length: Math.round((new Date(w.end).getTime() - new Date(w.start).getTime()) / 86_400_000) + 1 }, (_, i) => addDays(w.start, i))
+                              .filter((d) => d >= today && d !== x.scheduled_date)
+                              .map((d) => (
+                                <Chip key={d} label={formatDay(d, locale)} onPress={() => run(api.rescheduleWorkout(x.id, d))} />
+                              ))}
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })}
+                </Card>
+              ))}
+            </>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center' },
+  safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
+  content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', alignItems: 'center' },
+  gap: { gap: Spacing.two },
+  line: { flexDirection: 'row', gap: Spacing.three },
+  flex: { flex: 1 },
+  error: { color: '#d33' },
+});

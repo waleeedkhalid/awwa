@@ -1,4 +1,4 @@
-import { Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, Stat } from '@/components/card';
@@ -7,9 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { daysUntil, formatDay, formatDuration, formatKm, formatPace } from '@/lib/dates';
 import { useDashboard, type Planned, type WorkoutLog } from '@/lib/dashboard';
-import { api } from '@/lib/api';
 import type { StringKey } from '@/lib/i18n';
-import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -27,15 +25,9 @@ export default function Dashboard() {
       ? t('status_missed')
       : `${formatKm(l.distance_m)} ${t('unit_km')} · ${formatDuration(l.duration_s)} · ${formatPace(l.avg_pace_s_per_km)}${t('per_km')}`;
 
-  function confirmDelete() {
-    if (Platform.OS === 'web') {
-      if (window.confirm(t('delete_confirm'))) api.deleteAccount();
-      return;
-    }
-    Alert.alert(t('delete_account'), t('delete_confirm'), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('delete_account'), style: 'destructive', onPress: () => api.deleteAccount() },
-    ]);
+  async function markRead(id: string) {
+    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+    refresh();
   }
 
   const goal = data?.goal;
@@ -55,6 +47,19 @@ export default function Dashboard() {
               <ThemedText type="small">{t('safety_alert_text')}</ThemedText>
             </Card>
           )}
+
+          {!!data?.notifications.length && (
+            <Card title={t('notifications')}>
+              {data.notifications.map((n) => (
+                <Pressable key={n.id} onPress={() => markRead(n.id)} style={styles.line}>
+                  <ThemedText type="small" style={styles.flex}>{t(`notif_${n.type}` as StringKey)}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">{t('mark_read')}</ThemedText>
+                </Pressable>
+              ))}
+            </Card>
+          )}
+
+          {!!data?.missed && <ThemedText type="small">{t('missed_workouts', { n: data.missed })}</ThemedText>}
 
           <Card title={t('today')}>
             {!data?.plan ? (
@@ -121,18 +126,6 @@ export default function Dashboard() {
             ))}
           </Card>
 
-          <View style={styles.footer}>
-            <Pressable
-              onPress={() => {
-                posthog?.capture('signed_out');
-                supabase.auth.signOut();
-              }}>
-              <ThemedText type="small">{t('sign_out')}</ThemedText>
-            </Pressable>
-            <Pressable onPress={confirmDelete}>
-              <ThemedText type="small" themeColor="textSecondary">{t('delete_account')}</ThemedText>
-            </Pressable>
-          </View>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -145,6 +138,6 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
+  flex: { flex: 1 },
   alert: { borderWidth: 1, borderColor: '#d33' },
-  footer: { flexDirection: 'row', gap: Spacing.four, justifyContent: 'center', paddingTop: Spacing.three },
 });

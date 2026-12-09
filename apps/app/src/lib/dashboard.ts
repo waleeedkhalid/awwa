@@ -11,6 +11,7 @@ export type Goal = T['goals']['Row'];
 export type Classification = T['runner_classifications']['Row'];
 export type Planned = T['planned_workouts']['Row'];
 export type WorkoutLog = T['workout_logs']['Row'];
+export type Notification = Pick<T['notifications']['Row'], 'id' | 'type' | 'created_at'>;
 export type SafetyEvent = Pick<T['safety_events']['Row'], 'id' | 'category' | 'action' | 'created_at'>;
 
 export type Dashboard = {
@@ -24,6 +25,8 @@ export type Dashboard = {
   completion: { done: number; due: number } | null;
   history: WorkoutLog[];
   alerts: SafetyEvent[];
+  notifications: Notification[];
+  missed: number;
 };
 
 const ok = <D,>(r: { data: D | null; error: unknown }) => {
@@ -35,7 +38,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
   const today = todayStr();
   const { start, end } = weekRange(today);
 
-  const [plan, goals, cls, history, weekLogs, linked, alerts] = await Promise.all([
+  const [plan, goals, cls, history, weekLogs, linked, alerts, notifications] = await Promise.all([
     supabase
       .from('training_plans')
       .select('id, status, start_date, end_date, current_revision_id')
@@ -48,6 +51,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
     supabase.from('workout_logs').select('distance_m, completion_status').gte('workout_date', start).lte('workout_date', end).then(ok),
     supabase.from('workout_logs').select('planned_workout_id, completion_status').not('planned_workout_id', 'is', null).then(ok),
     supabase.from('safety_events').select('id, category, action, created_at').is('resolved_at', null).order('created_at', { ascending: false }).then(ok),
+    supabase.from('notifications').select('id, type, created_at').is('read_at', null).order('created_at', { ascending: false }).limit(10).then(ok),
   ]);
 
   const planned: Planned[] = plan?.current_revision_id
@@ -64,6 +68,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
 
   const runs = planned.filter((w) => w.workout_type !== 'rest_day');
   const doneIds = new Set((linked ?? []).filter((l) => l.completion_status === 'completed').map((l) => l.planned_workout_id));
+  const loggedIds = new Set((linked ?? []).map((l) => l.planned_workout_id));
   const due = runs.filter((w) => w.scheduled_date <= today);
   const sorted = [...(goals ?? [])].sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'));
 
@@ -80,6 +85,8 @@ export async function fetchDashboard(): Promise<Dashboard> {
     completion: due.length ? { done: due.filter((w) => doneIds.has(w.id)).length, due: due.length } : null,
     history: history ?? [],
     alerts: alerts ?? [],
+    notifications: notifications ?? [],
+    missed: runs.filter((w) => w.scheduled_date < today && !loggedIds.has(w.id)).length,
   };
 }
 

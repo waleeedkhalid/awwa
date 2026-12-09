@@ -30,6 +30,12 @@ export default function AppTabs() {
           <TabTrigger name="log" href="/log" asChild>
             <TabButton>{t('tab_log')}</TabButton>
           </TabTrigger>
+          <TabTrigger name="plan" href="/plan" asChild>
+            <TabButton>{t('tab_plan')}</TabButton>
+          </TabTrigger>
+          <TabTrigger name="settings" href="/settings" asChild>
+            <TabButton>{t('tab_settings')}</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
