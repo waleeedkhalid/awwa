@@ -1,5 +1,5 @@
 import * as Device from 'expo-device';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -8,6 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { api } from '@/lib/api';
+import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 function getDevMenuHint() {
@@ -30,6 +32,19 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  const { t } = useSession();
+
+  function confirmDelete() {
+    if (Platform.OS === 'web') {
+      if (window.confirm(t('delete_confirm'))) api.deleteAccount();
+      return;
+    }
+    Alert.alert(t('delete_account'), t('delete_confirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('delete_account'), style: 'destructive', onPress: () => api.deleteAccount() },
+    ]);
+  }
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -57,7 +72,10 @@ export default function HomeScreen() {
         </ThemedView>
 
         <Pressable onPress={() => supabase.auth.signOut()}>
-          <ThemedText type="small">Sign out</ThemedText>
+          <ThemedText type="small">{t('sign_out')}</ThemedText>
+        </Pressable>
+        <Pressable onPress={confirmDelete}>
+          <ThemedText type="small" themeColor="textSecondary">{t('delete_account')}</ThemedText>
         </Pressable>
 
         {Platform.OS === 'web' && <WebBadge />}

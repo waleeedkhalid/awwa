@@ -73,6 +73,12 @@ const dict = {
   err_days: { en: 'Pick at least one day.', ar: 'اختر يومًا واحدًا على الأقل.' },
   err_answers: { en: 'Answer every health question.', ar: 'أجب عن كل أسئلة الفحص الصحي.' },
   err_save: { en: 'Could not save. Try again.', ar: 'تعذّر الحفظ. حاول مرة أخرى.' },
+  delete_account: { en: 'Delete my account', ar: 'حذف حسابي' },
+  delete_confirm: {
+    en: 'This permanently deletes your account and all your data. This cannot be undone.',
+    ar: 'سيؤدي هذا إلى حذف حسابك وجميع بياناتك نهائيًا ولا يمكن التراجع عنه.',
+  },
+  cancel: { en: 'Cancel', ar: 'إلغاء' },
   sign_out: { en: 'Sign out', ar: 'تسجيل الخروج' },
 } as const;
 

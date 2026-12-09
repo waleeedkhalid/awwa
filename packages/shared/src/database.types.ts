@@ -853,7 +853,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _uid: { Args: Record<PropertyKey, never>; Returns: string }
+      activate_goal: { Args: { p_goal_id: string }; Returns: undefined }
+      cancel_plan: { Args: { p_plan_id: string }; Returns: undefined }
       complete_onboarding: { Args: { p: Json }; Returns: undefined }
+      pause_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      reschedule_workout: {
+        Args: { p_new_date: string; p_workout_id: string }
+        Returns: undefined
+      }
+      respond_to_adjustment: {
+        Args: {
+          p_adjustment_id: string
+          p_decision: Database["public"]["Enums"]["adjustment_status"]
+        }
+        Returns: undefined
+      }
+      resume_plan: { Args: { p_plan_id: string }; Returns: undefined }
     }
     Enums: {
       adjustment_scope:
