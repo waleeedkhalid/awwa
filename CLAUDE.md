@@ -1,5 +1,10 @@
 # AWWA
 
+Product: Running Coach (temp name), adaptive running coach, Arabic + English.
+Source of truth: `docs/`. `docs/04-mvp-scope-v1.0.md` wins on any conflict (MVP-20 supersedes).
+MVP release = responsive web only. Training engine = deterministic rules, no runtime AI.
+Never implement a training or safety threshold that is not approved in `docs/`. If missing, stop and ask.
+
 Monorepo. One Expo universal app ships to iOS, Android and web.
 
 ## Layout
