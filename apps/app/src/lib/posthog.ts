@@ -21,6 +21,8 @@ if (!token && __DEV__) {
 export const posthog: PostHog | null = token
   ? new PostHog(token, {
       ...(host ? { host } : {}),
+      // Off until the user consents (onboarding step 1) or is already onboarded; see session.tsx.
+      defaultOptIn: false,
       captureAppLifecycleEvents: true,
       // Native PostHog log capture. Only lines emitted explicitly via `posthog.logger.*` are
       // exported; the app's existing console output is not captured.

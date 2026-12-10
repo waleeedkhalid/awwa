@@ -192,7 +192,11 @@ export default function Onboarding() {
                 {chip('English', locale === 'en', () => setLocale('en'))}
                 {chip('العربية', locale === 'ar', () => setLocale('ar'))}
               </View>
-              <Pressable style={styles.row} onPress={() => set('consent', !f.consent)}>
+              <Pressable style={styles.row} onPress={() => {
+                set('consent', !f.consent);
+                if (f.consent) posthog?.optOut();
+                else posthog?.optIn();
+              }}>
                 <ThemedText>{f.consent ? '☑' : '☐'}</ThemedText>
                 <ThemedText type="small" style={styles.flex}>{t('consent')}</ThemedText>
               </Pressable>

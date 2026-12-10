@@ -80,7 +80,6 @@ export default function LogWorkout() {
     posthog?.capture('workout_logged', {
       completion_status: status,
       has_rpe: rpe !== null,
-      pain_reported: pain,
       linked_to_plan: linked !== null,
     });
     setKm('');

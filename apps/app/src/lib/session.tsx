@@ -53,7 +53,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }, []);
 
   const userId = session?.user.id;
-  const userEmail = session?.user.email;
 
   // Identify with the stable Supabase user id once the user is known; reset on sign-out.
   const identifiedUserId = useRef<string | null>(null);
@@ -61,12 +60,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     if (userId) {
       if (identifiedUserId.current === userId) return;
       identifiedUserId.current = userId;
-      posthog?.identify(userId, userEmail ? { email: userEmail } : undefined);
+      posthog?.identify(userId); // id only: no email, no profile data
     } else if (authReady && identifiedUserId.current) {
       identifiedUserId.current = null;
       posthog?.reset();
     }
-  }, [userId, userEmail, authReady]);
+  }, [userId, authReady]);
 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
@@ -104,6 +103,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const profileReady = !userId || profileUserId === userId;
   const currentProfile = userId ? profile : null;
+
+  // Analytics only run for users who completed onboarding (consent recorded) or just ticked consent.
+  const consented = !!currentProfile?.onboarding_completed_at;
+  useEffect(() => {
+    if (consented) posthog?.optIn();
+    else if (authReady && !userId) posthog?.optOut();
+  }, [consented, authReady, userId]);
 
   const isRTL = locale === 'ar';
   useEffect(() => {
