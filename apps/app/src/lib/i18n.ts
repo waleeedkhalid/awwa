@@ -3,9 +3,15 @@ export type Locale = 'en' | 'ar';
 const dict = {
   language: { en: 'Language', ar: 'اللغة' },
   welcome: { en: "Let's set up your running profile", ar: 'لنُعدّ ملفك الشخصي للجري' },
-  consent: {
-    en: 'I agree to the Privacy Policy and Terms of Use, and consent to processing my health-related data to personalize training.',
-    ar: 'أوافق على سياسة الخصوصية وشروط الاستخدام، وأوافق على معالجة بياناتي الصحية لتخصيص التدريب.',
+  consent_terms: { en: 'I agree to the Terms of Use.', ar: 'أوافق على شروط الاستخدام.' },
+  consent_privacy: { en: 'I agree to the Privacy Policy.', ar: 'أوافق على سياسة الخصوصية.' },
+  consent_health: {
+    en: 'I consent to processing my health-related data (injuries, pain, screening answers) to personalize my training.',
+    ar: 'أوافق على معالجة بياناتي الصحية (الإصابات والألم وإجابات الفحص) لتخصيص تدريبي.',
+  },
+  not_medical: {
+    en: 'This app offers general fitness guidance. It is not intended for medical purposes and does not diagnose, treat or prevent any condition.',
+    ar: 'يقدّم هذا التطبيق إرشادات لياقة عامة. وهو غير مخصص للأغراض الطبية ولا يشخّص أي حالة ولا يعالجها ولا يمنعها.',
   },
   next: { en: 'Next', ar: 'التالي' },
   back: { en: 'Back', ar: 'رجوع' },

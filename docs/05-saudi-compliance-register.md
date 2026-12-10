@@ -49,11 +49,11 @@ Every new feature and every change to the system must follow these. Items marked
 
 | Area | Rule | State |
 |---|---|---|
-| Consent | One consent per purpose (terms, privacy, health data), each with the real document version. | Now: one checkbox grants all three. |
-| Analytics | Events carry no health fields and no email. PostHog starts only after consent. | Now: `pain_reported` and email are sent. |
+| Consent | One consent per purpose (terms, privacy, health data), each with the real document version. | Done 2026-12-10: three separate consents, enforced in the database. Document text and version are still placeholders (M15). |
+| Analytics | Events carry no health fields and no email. PostHog starts only after consent. | Done 2026-12-10: opt-in after consent, user id only, no pain flag. Events before consent (sign-in funnel) are not counted. |
 | Warehouse | No health or `auth.*` tables sync to PostHog. | Now: about 60 tables sync. |
 | Hosting | Every service holding personal data is listed in a transfer register with its region and safeguard. Region choice is D08. | Supabase in Sydney, PostHog in EU, neither documented. |
-| Wording | No diagnosis, treatment or prevention claims. Arabic and English "not for medical purposes" statement. | Not yet added. |
+| Wording | No diagnosis, treatment or prevention claims. Arabic and English "not for medical purposes" statement. | Added to sign-in and onboarding, English and Arabic. Arabic text needs a native review. |
 | Safety rules | D03 and D04 are worded against the SFDA wellness boundary before they are written. | Specs not started. |
 | Data rights | Deletion exists. Access, correction and consent withdrawal need design. | Deletion only. |
 | Process | Impact assessment, breach plan and data protection officer check are completed before launch. | Not started. |

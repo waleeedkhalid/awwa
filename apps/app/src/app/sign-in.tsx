@@ -84,6 +84,7 @@ export default function SignIn() {
         <Pressable style={[styles.button, { backgroundColor: theme.accent }]} onPress={submit} disabled={busy || !email || !password}>
           <ThemedText themeColor="accentText">{busy ? '…' : t(mode === 'sign-in' ? 'sign_in' : 'sign_up')}</ThemedText>
         </Pressable>
+        <ThemedText type="small" themeColor="textSecondary">{t('not_medical')}</ThemedText>
         <Pressable onPress={() => setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
           <ThemedText type="small">{t(mode === 'sign-in' ? 'no_account' : 'have_account')}</ThemedText>
         </Pressable>

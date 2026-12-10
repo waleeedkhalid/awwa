@@ -18,9 +18,15 @@ const RACE_GOALS: Goal[] = ['race_5k', 'race_10k', 'half_marathon', 'marathon'];
 const DAY_ORDER = [7, 1, 2, 3, 4, 5, 6]; // ISO weekday, week starts Sunday
 const QUESTIONS = ['injuries', 'limitations', 'medical', 'symptoms', 'illness', 'fatigue'] as const;
 const STEPS = 6;
+type ConsentType = 'terms_of_use' | 'privacy_policy' | 'health_data';
+const CONSENTS: [ConsentType, StringKey][] = [
+  ['terms_of_use', 'consent_terms'],
+  ['privacy_policy', 'consent_privacy'],
+  ['health_data', 'consent_health'],
+];
 
 type Form = {
-  consent: boolean;
+  consents: ConsentType[];
   birthYear: string;
   gender: '' | 'male' | 'female';
   weight: string;
@@ -42,7 +48,7 @@ type Form = {
 };
 
 const initial: Form = {
-  consent: false, birthYear: '', gender: '', weight: '', height: '', newRunner: false, months: '',
+  consents: [], birthYear: '', gender: '', weight: '', height: '', newRunner: false, months: '',
   weeklyKm: '', longestKm: '', injuries: '', resKm: '', resTime: '', resDate: '', goal: null,
   targetTime: '', raceDate: '', days: [], longDay: null, answers: {},
 };
@@ -63,7 +69,7 @@ export default function Onboarding() {
   const bad = (n: number | null) => Number.isNaN(n);
 
   function validate(s: number): StringKey | null {
-    if (s === 0 && !f.consent) return 'err_consent';
+    if (s === 0 && f.consents.length < CONSENTS.length) return 'err_consent';
     if (s === 1) {
       const y = Number(f.birthYear.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
       if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) return 'err_year';
@@ -109,7 +115,7 @@ export default function Onboarding() {
     const hasResult = f.resKm.trim() !== '';
     const payload = {
       locale,
-      consent: f.consent,
+      consents: f.consents,
       consent_version: '1.0',
       birth_year: Number(f.birthYear.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))),
       gender: f.gender,
@@ -192,14 +198,24 @@ export default function Onboarding() {
                 {chip('English', locale === 'en', () => setLocale('en'))}
                 {chip('العربية', locale === 'ar', () => setLocale('ar'))}
               </View>
-              <Pressable style={styles.row} onPress={() => {
-                set('consent', !f.consent);
-                if (f.consent) posthog?.optOut();
-                else posthog?.optIn();
-              }}>
-                <ThemedText>{f.consent ? '☑' : '☐'}</ThemedText>
-                <ThemedText type="small" style={styles.flex}>{t('consent')}</ThemedText>
-              </Pressable>
+              {CONSENTS.map(([type, key]) => {
+                const on = f.consents.includes(type);
+                return (
+                  <Pressable
+                    key={type}
+                    style={styles.row}
+                    onPress={() => {
+                      const next = on ? f.consents.filter((c) => c !== type) : [...f.consents, type];
+                      set('consents', next);
+                      if (next.length === CONSENTS.length) posthog?.optIn();
+                      else posthog?.optOut();
+                    }}>
+                    <ThemedText>{on ? '☑' : '☐'}</ThemedText>
+                    <ThemedText type="small" style={styles.flex}>{t(key)}</ThemedText>
+                  </Pressable>
+                );
+              })}
+              <ThemedText type="small" themeColor="textSecondary">{t('not_medical')}</ThemedText>
             </>
           )}
 
