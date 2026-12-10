@@ -2,7 +2,7 @@ import type { Database } from '@awwa/shared';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { addDays, todayStr, weekRange } from '@/lib/dates';
+import { todayStr, weekRange } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
 type T = Database['public']['Tables'];
@@ -38,7 +38,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
   const today = todayStr();
   const { start, end } = weekRange(today);
 
-  const [plan, goals, cls, history, weekLogs, linked, alerts, notifications] = await Promise.all([
+  const [plan, goals, cls, history, weekLogs, alerts, notifications] = await Promise.all([
     supabase
       .from('training_plans')
       .select('id, status, start_date, end_date, current_revision_id')
@@ -49,7 +49,6 @@ export async function fetchDashboard(): Promise<Dashboard> {
     supabase.from('runner_classifications').select('*').order('created_at', { ascending: false }).limit(1).then(ok),
     supabase.from('workout_logs').select('*').order('workout_date', { ascending: false }).order('created_at', { ascending: false }).limit(10).then(ok),
     supabase.from('workout_logs').select('distance_m, completion_status').gte('workout_date', start).lte('workout_date', end).then(ok),
-    supabase.from('workout_logs').select('planned_workout_id, completion_status').not('planned_workout_id', 'is', null).then(ok),
     supabase.from('safety_events').select('id, category, action, created_at').is('resolved_at', null).order('created_at', { ascending: false }).then(ok),
     supabase.from('notifications').select('id, type, created_at').is('read_at', null).order('created_at', { ascending: false }).limit(10).then(ok),
   ]);
@@ -66,6 +65,16 @@ export async function fetchDashboard(): Promise<Dashboard> {
       ) ?? [])
     : [];
 
+  const linked = plan
+    ? ok(
+        await supabase
+          .from('workout_logs')
+          .select('planned_workout_id, completion_status')
+          .not('planned_workout_id', 'is', null)
+          .gte('workout_date', plan.start_date),
+      )
+    : [];
+
   const runs = planned.filter((w) => w.workout_type !== 'rest_day');
   const doneIds = new Set((linked ?? []).filter((l) => l.completion_status === 'completed').map((l) => l.planned_workout_id));
   const loggedIds = new Set((linked ?? []).map((l) => l.planned_workout_id));
@@ -77,7 +86,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
     goal: sorted[0] ?? null,
     classification: cls?.[0] ?? null,
     today: planned.filter((w) => w.scheduled_date === today),
-    week: planned.filter((w) => w.scheduled_date >= start && w.scheduled_date <= addDays(end, 0)),
+    week: planned.filter((w) => w.scheduled_date >= start && w.scheduled_date <= end),
     progress: runs.length ? { done: runs.filter((w) => doneIds.has(w.id)).length, total: runs.length } : null,
     weekDistanceM: (weekLogs ?? [])
       .filter((l) => l.completion_status !== 'missed')

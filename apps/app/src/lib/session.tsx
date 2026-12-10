@@ -42,6 +42,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [authReady, setAuthReady] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string | null>(null);
   const [locale, setLocaleState] = useState<Locale>('en');
+  const [profileAttempt, setProfileAttempt] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -83,6 +84,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!userId) return;
     let alive = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     supabase
       .from('profiles')
       .select('locale, onboarding_completed_at')
@@ -90,16 +92,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
       .single()
       .then(({ data }) => {
         if (!alive) return;
-        if (data) {
-          setProfile(data);
-          setLocaleState(data.locale);
+        if (!data) {
+          // Don't treat a failed fetch as "not onboarded": retry instead of showing onboarding.
+          retry = setTimeout(() => setProfileAttempt((a) => a + 1), 3000);
+          return;
         }
+        setProfile(data);
+        setLocaleState(data.locale);
         setProfileUserId(userId);
       });
     return () => {
       alive = false;
+      clearTimeout(retry);
     };
-  }, [userId]);
+  }, [userId, profileAttempt]);
 
   const profileReady = !userId || profileUserId === userId;
   const currentProfile = userId ? profile : null;
