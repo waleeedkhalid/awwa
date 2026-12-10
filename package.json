@@ -1,13 +1,20 @@
 {
   "name": "awwa",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "bun --cwd apps/app start",
     "web": "bun --cwd apps/app web",
     "ios": "bun --cwd apps/app ios",
     "android": "bun --cwd apps/app android",
     "typecheck": "bun run --filter '*' typecheck",
-    "lint": "bun --cwd apps/app lint"
+    "lint": "bun --cwd apps/app lint",
+    "test:rls": "bun supabase/tests/rls.check.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
   }
 }

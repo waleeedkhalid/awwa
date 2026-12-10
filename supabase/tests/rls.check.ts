@@ -53,6 +53,11 @@ const log = (await q(`select avg_pace_s_per_km::float p, session_load::float l f
 ok("pace = 300 s/km (CAL-02)", log.p === 300);
 ok("session load = 50 min x 6 = 300 (CAL-03)", log.l === 300);
 
+// future-dated log and onboarding skip are refused
+ok("future-dated log rejected", await throws(`insert into public.workout_logs(user_id,workout_date,completion_status,distance_m,duration_s)
+  values ('${A}', current_date + 5, 'completed', 5000, 1500)`));
+ok("onboarding flag cannot be set by hand", await throws(`update public.profiles set onboarding_completed_at = now() where id='${A}'`));
+
 // isolation
 await as(B);
 ok("B cannot read A's logs", (await q(`select * from public.workout_logs`)).length === 0);
