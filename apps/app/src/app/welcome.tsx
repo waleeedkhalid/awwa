@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Image, type LayoutChangeEvent, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useTheme } from '@/hooks/use-theme';
+import { Marketing as M } from '@/constants/theme';
 import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 
+// Marketing text is always ink on a light surface, independent of the system theme.
+const T = ({ style, ...p }: React.ComponentProps<typeof ThemedText>) => <ThemedText {...p} style={[{ color: M.ink }, style]} />;
 const STEPS = ['s1', 's2', 's3'] as const;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const web = Platform.OS === 'web';
@@ -27,16 +27,14 @@ function Cta({ label, onPress, primary, color, textColor }: { label: string; onP
         { opacity: hovered ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
         webStyle({ transition: `opacity 300ms ${EASE}, transform 300ms ${EASE}` }),
       ]}>
-      <ThemedText style={[styles.buttonText, { color: textColor }]}>{label}</ThemedText>
+      <T style={[styles.buttonText, { color: textColor }]}>{label}</T>
     </Pressable>
   );
 }
 
 export default function Welcome() {
   const { t, locale, setLocale } = useSession();
-  const theme = useTheme();
   const router = useRouter();
-  const dark = useColorScheme() === 'dark';
   const { width, height } = useWindowDimensions();
   const wide = width >= 900;
   const [scrollY, setScrollY] = useState(0);
@@ -57,33 +55,33 @@ export default function Welcome() {
   // Each word lights up as the reading line (70% down the screen) passes it.
   const words = t('landing_tagline').split(' ');
   const progress = Math.min(1, Math.max(0, (scrollY + height * 0.7 - tag.y) / (tag.h + height * 0.2)));
-  const surface = dark ? '#1F1F1F' : theme.backgroundElement;
+  const surface = M.panel;
 
   const title = t('landing_title').split(' ');
   const last = title.pop();
-  const card = { backgroundColor: dark ? '#2B2B2B' : '#FFFFFF' };
+  const card = { backgroundColor: M.card };
 
   return (
-    <View style={[styles.container, { backgroundColor: dark ? '#131209' : theme.background }]}>
+    <View style={[styles.container, { backgroundColor: M.page }]}>
       <SafeAreaView style={styles.page}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} scrollEventThrottle={16} onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}>
           <View style={styles.nav}>
-            <ThemedText style={styles.brand}>AWWA</ThemedText>
+            <T style={styles.brand}>AWWA</T>
             <View style={styles.row}>
-              <Chip label={locale === 'ar' ? 'English' : 'العربية'} onPress={() => setLocale(locale === 'ar' ? 'en' : 'ar')} />
-              <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={theme.textSecondary} textColor={theme.text} />
+              <Cta label={locale === 'ar' ? 'English' : 'العربية'} onPress={() => setLocale(locale === 'ar' ? 'en' : 'ar')} color={M.inkSoft} textColor={M.ink} />
+              <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={M.inkSoft} textColor={M.ink} />
             </View>
           </View>
 
           <View style={styles.hero}>
-            <ThemedText type="smallBold" style={{ color: theme.accent }}>{t('landing_offer')}</ThemedText>
-            <ThemedText style={[wide ? styles.h1 : styles.h3, styles.center]}>
-              {title.join(' ')} <ThemedText style={[wide ? styles.h1 : styles.h3, { color: theme.accent }]}>{last}</ThemedText>
-            </ThemedText>
-            <ThemedText themeColor="text" style={[styles.sub, styles.center]}>{t('landing_sub')}</ThemedText>
+            <T type="smallBold" style={{ color: M.accentInk }}>{t('landing_offer')}</T>
+            <T style={[wide ? styles.h1 : styles.h3, styles.center]}>
+              {title.join(' ')} <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{last}</T>
+            </T>
+            <T style={[styles.sub, styles.center]}>{t('landing_sub')}</T>
             <View style={[styles.row, styles.centerRow]}>
-              <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={theme.accent} textColor={theme.accentText} />
-              <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={theme.textSecondary} textColor={theme.text} />
+              <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
+              <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={M.inkSoft} textColor={M.ink} />
             </View>
             <View style={[styles.frame, styles.phoneFrame, { backgroundColor: surface }]}>
               <View style={styles.phone}>
@@ -93,20 +91,20 @@ export default function Welcome() {
           </View>
 
           <View style={[styles.panel, { backgroundColor: surface }]}>
-            <ThemedText style={wide ? styles.h4 : styles.h5}>{t('landing_panel')}</ThemedText>
+            <T style={wide ? styles.h4 : styles.h5}>{t('landing_panel')}</T>
             <View style={styles.steps}>
               {STEPS.map((k, i) => (
                 <View key={k} style={[styles.step, card]}>
-                  <ThemedText style={[styles.h2s, { color: theme.accent }]}>{i + 1}</ThemedText>
-                  <ThemedText style={styles.h5}>{t(`landing_${k}_t`)}</ThemedText>
-                  <ThemedText>{t(`landing_${k}_d`)}</ThemedText>
+                  <T style={[styles.h2s, { color: M.accentInk }]}>{i + 1}</T>
+                  <T style={styles.h5}>{t(`landing_${k}_t`)}</T>
+                  <T>{t(`landing_${k}_d`)}</T>
                 </View>
               ))}
             </View>
             <View style={[styles.wide, card]}>
               <View style={styles.wideText}>
-                <ThemedText style={styles.h5}>{t('landing_week')}</ThemedText>
-                <ThemedText>{t('landing_week_note')}</ThemedText>
+                <T style={styles.h5}>{t('landing_week')}</T>
+                <T>{t('landing_week_note')}</T>
               </View>
               <View style={styles.planShot}>
                 <Image accessibilityIgnoresInvertColors accessibilityLabel={t('landing_week')} source={require('@/../assets/images/landing-plan.png')} style={styles.fill} resizeMode="cover" />
@@ -117,9 +115,9 @@ export default function Welcome() {
           <View
             style={styles.tagline}
             onLayout={(e: LayoutChangeEvent) => setTag({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })}>
-            <ThemedText style={[wide ? styles.h2 : styles.h4, styles.center]} accessibilityLabel={t('landing_tagline')}>
+            <T style={[wide ? styles.h2 : styles.h4, styles.center]} accessibilityLabel={t('landing_tagline')}>
               {words.map((w, i) => (
-                <ThemedText
+                <T
                   key={i}
                   style={[
                     wide ? styles.h2 : styles.h4,
@@ -127,13 +125,13 @@ export default function Welcome() {
                     webStyle({ transition: `opacity 500ms ${EASE}` }),
                   ]}>
                   {w}{i < words.length - 1 ? ' ' : ''}
-                </ThemedText>
+                </T>
               ))}
-            </ThemedText>
-            <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={theme.accent} textColor={theme.accentText} />
+            </T>
+            <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
           </View>
 
-          <ThemedText type="small" style={styles.center}>{t('not_medical')}</ThemedText>
+          <T type="small" style={styles.center}>{t('not_medical')}</T>
         </ScrollView>
       </SafeAreaView>
     </View>

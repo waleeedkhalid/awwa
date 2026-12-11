@@ -7,17 +7,32 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// Layer 1: primitives (raw values). Layer 2: semantic roles below. Screens only use roles, never hex.
+const palette = {
+  cream: '#FFFBE3',
+  butter: '#FFF2A0',
+  butterDeep: '#EBDE85',
+  sage: '#7D9C65',
+  pine: '#4A6B36',
+  sageWash: '#E6EFD6',
+  forest: '#1E2A16',
+  moss: '#5B6648',
+  white: '#FFFFFF',
+  red: '#B93636',
+  orange: '#FF9C4C',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#1E2A16',
-    background: '#FFFBE3',
-    backgroundElement: '#FFF2A0',
-    backgroundSelected: '#EBDE85',
-    textSecondary: '#5B6648',
-    accent: '#7D9C65',
-    accentText: '#1E2A16',
-    danger: '#B93636',
-    warning: '#FF9C4C',
+    text: palette.forest,
+    background: palette.cream,
+    backgroundElement: palette.butter,
+    backgroundSelected: palette.butterDeep,
+    textSecondary: palette.moss,
+    accent: palette.sage,
+    accentText: palette.forest,
+    danger: palette.red,
+    warning: palette.orange,
   },
   dark: {
     text: '#FBF3C4',
@@ -25,11 +40,25 @@ export const Colors = {
     backgroundElement: '#222B1A',
     backgroundSelected: '#303B25',
     textSecondary: '#B9BA9A',
-    accent: '#7D9C65',
+    accent: palette.sage,
     accentText: '#141A0F',
     danger: '#D95B5B',
-    warning: '#FF9C4C',
+    warning: palette.orange,
   },
+} as const;
+
+/** Marketing surfaces: always light and warm, whatever the system theme. */
+export const Marketing = {
+  page: palette.cream,
+  panel: palette.sageWash,
+  card: palette.white,
+  tile: palette.butter,
+  ink: palette.forest,
+  inkSoft: palette.moss,
+  accent: palette.sage,
+  onAccent: palette.forest,
+  /** Accent used as text colour: darker sage, readable on cream. */
+  accentInk: palette.pine,
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
