@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { DayPicker } from '@/components/day-picker';
 import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -16,7 +17,6 @@ import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
-const DAY_ORDER = [7, 1, 2, 3, 4, 5, 6];
 
 export default function Settings() {
   const { t, locale, setLocale, session } = useSession();
@@ -109,31 +109,7 @@ export default function Settings() {
           </Card>
 
           <Card title={t('availability')}>
-            <ThemedText type="small">{t('pick_days')}</ThemedText>
-            <View style={styles.wrap}>
-              {DAY_ORDER.map((d) => (
-                <Chip
-                  key={d}
-                  label={t(`day_${d}` as StringKey)}
-                  selected={days.includes(d)}
-                  onPress={() => {
-                    const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];
-                    setDays(next);
-                    if (longDay !== null && !next.includes(longDay)) setLongDay(null);
-                  }}
-                />
-              ))}
-            </View>
-            {days.length > 0 && (
-              <>
-                <ThemedText type="small">{t('long_day')}</ThemedText>
-                <View style={styles.wrap}>
-                  {DAY_ORDER.filter((d) => days.includes(d)).map((d) => (
-                    <Chip key={d} label={t(`day_${d}` as StringKey)} selected={longDay === d} onPress={() => setLongDay(longDay === d ? null : d)} />
-                  ))}
-                </View>
-              </>
-            )}
+            <DayPicker value={{ days, longDay }} onChange={(v) => { setDays(v.days); setLongDay(v.longDay); }} />
             <ThemedText type="small" themeColor="textSecondary">{t('availability_note')}</ThemedText>
             <Chip label={t('save')} onPress={saveAvailability} />
           </Card>

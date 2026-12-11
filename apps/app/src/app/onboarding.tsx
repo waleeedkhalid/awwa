@@ -4,12 +4,13 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInst
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
+import { DayPicker } from '@/components/day-picker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { StringKey } from '@/lib/i18n';
-import { CONSENTS, DAY_ORDER, DRAFT_SKIP, GOALS, QUESTIONS, STEPS, hasResult, initial, isRaceGoal, toPayload, validate, type Form } from '@/lib/onboarding-form';
+import { CONSENTS, DRAFT_SKIP, GOALS, QUESTIONS, STEPS, hasResult, initial, isRaceGoal, toPayload, validate, type Form } from '@/lib/onboarding-form';
 import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -209,25 +210,7 @@ export default function Onboarding() {
           {step === 4 && (
             <>
               <ThemedText type="subtitle">{t('availability')}</ThemedText>
-              <ThemedText type="small">{t('pick_days')}</ThemedText>
-              <View style={styles.wrap}>
-                {DAY_ORDER.map((d) =>
-                  chip(t(`day_${d}` as StringKey), f.days.includes(d), () => {
-                    const days = f.days.includes(d) ? f.days.filter((x) => x !== d) : [...f.days, d];
-                    setF((p) => ({ ...p, days, longDay: days.includes(p.longDay ?? -1) ? p.longDay : null }));
-                  }),
-                )}
-              </View>
-              {f.days.length > 0 && (
-                <>
-                  <ThemedText type="small">{t('long_day')}</ThemedText>
-                  <View style={styles.wrap}>
-                    {DAY_ORDER.filter((d) => f.days.includes(d)).map((d) =>
-                      chip(t(`day_${d}` as StringKey), f.longDay === d, () => set('longDay', f.longDay === d ? null : d)),
-                    )}
-                  </View>
-                </>
-              )}
+              <DayPicker value={{ days: f.days, longDay: f.longDay }} onChange={(v) => setF((p) => ({ ...p, ...v }))} />
             </>
           )}
 

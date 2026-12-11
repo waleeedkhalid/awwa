@@ -3,7 +3,6 @@ import { parseDate, parseDuration, parseNumber, type StringKey } from '@/lib/i18
 export const GOALS = ['start_running', 'general_fitness', 'race_5k', 'race_10k', 'half_marathon', 'marathon'] as const;
 export type Goal = (typeof GOALS)[number];
 export const RACE_GOALS: Goal[] = ['race_5k', 'race_10k', 'half_marathon', 'marathon'];
-export const DAY_ORDER = [7, 1, 2, 3, 4, 5, 6]; // ISO weekday, week starts Sunday
 export const QUESTIONS = ['injuries', 'limitations', 'medical', 'symptoms', 'illness', 'fatigue'] as const;
 export const STEPS = 6;
 export type ConsentType = 'terms_of_use' | 'privacy_policy' | 'health_data';
