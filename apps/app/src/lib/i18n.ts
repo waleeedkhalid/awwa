@@ -23,6 +23,7 @@ const dict = {
     en: 'Tell us your goal and your free days. AWWA turns them into a plan you can follow, one run at a time.',
     ar: 'أخبرنا بهدفك وأيامك المتاحة. يحوّلها AWWA إلى خطة تتبعها، جرية بعد جرية.',
   },
+  landing_panel: { en: 'Everything you need to start', ar: 'كل ما تحتاجه لتبدأ' },
   landing_week: { en: 'An example week', ar: 'مثال على أسبوع' },
   landing_week_note: { en: 'Your own plan is built from your goal and free days.', ar: 'تُبنى خطتك من هدفك وأيامك المتاحة.' },
   landing_s1_t: { en: 'Set your goal', ar: 'حدّد هدفك' },
