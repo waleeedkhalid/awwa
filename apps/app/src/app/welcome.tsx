@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   hero: { padding: Spacing.five, borderRadius: Spacing.four, gap: Spacing.five, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   heroText: { flexGrow: 1, flexBasis: 320, flexShrink: 1, gap: Spacing.three },
-  phone: { width: 300, maxWidth: '100%', flexShrink: 0, aspectRatio: 396 / 812, borderRadius: Spacing.three, alignSelf: 'center', overflow: 'hidden' },
+  phone: { width: 300, maxWidth: '100%', flexShrink: 0, aspectRatio: 396 / 812, borderRadius: Spacing.three, alignSelf: 'center', marginHorizontal: 'auto', overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
   planShot: { width: '100%', aspectRatio: 1280 / 800, borderRadius: Spacing.two, overflow: 'hidden' },
   button: { paddingVertical: Spacing.three, paddingHorizontal: Spacing.four, borderRadius: 8 },
