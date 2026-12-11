@@ -1,28 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatWeekday } from '@/lib/dates';
 import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
-
-// Example week: workout types are the approved WT names; no distances or paces are implied.
-const WEEK = [
-  ['2026-12-07', 'wt_easy_run'],
-  ['2026-12-08', 'wt_rest_day'],
-  ['2026-12-09', 'wt_tempo_run'],
-  ['2026-12-10', 'wt_easy_run'],
-  ['2026-12-11', 'wt_rest_day'],
-  ['2026-12-12', 'wt_long_run'],
-  ['2026-12-13', 'wt_rest_day'],
-] as const;
 
 const STEPS = ['s1', 's2', 's3'] as const;
 
@@ -50,6 +38,7 @@ export default function Welcome() {
             <Chip label="العربية" selected={locale === 'ar'} onPress={() => setLocale('ar')} />
           </View>
           <ThemedView type="accent" style={styles.hero}>
+            <View style={styles.heroText}>
             <ThemedText type="title" themeColor="accentText">{t('landing_title')}</ThemedText>
             <ThemedText themeColor="accentText">{t('landing_sub')}</ThemedText>
             <View style={styles.row}>
@@ -64,14 +53,11 @@ export default function Welcome() {
               </Pressable>
             </View>
             <ThemedText type="small" themeColor="accentText">{t('landing_offer')}</ThemedText>
+            </View>
+            <View style={styles.phone}><Image accessibilityIgnoresInvertColors source={require('@/../assets/images/landing-dashboard.png')} style={styles.fill} resizeMode="cover" /></View>
           </ThemedView>
           <Card title={t('landing_week')}>
-            {WEEK.map(([d, k]) => (
-              <View key={d} style={styles.day}>
-                <ThemedText type="smallBold" style={styles.dayName}>{formatWeekday(d, locale)}</ThemedText>
-                <ThemedText themeColor={k === 'wt_rest_day' ? 'textSecondary' : 'text'}>{t(k)}</ThemedText>
-              </View>
-            ))}
+            <View style={styles.planShot}><Image accessibilityIgnoresInvertColors source={require('@/../assets/images/landing-plan.png')} style={styles.fill} resizeMode="cover" /></View>
             <ThemedText type="small" themeColor="textSecondary">{t('landing_week_note')}</ThemedText>
           </Card>
           <View style={styles.steps}>
@@ -90,13 +76,15 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
-  page: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
+  page: { flex: 1, width: '100%', maxWidth: 1040 },
   content: { padding: Spacing.four, gap: Spacing.four },
   row: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
-  hero: { padding: Spacing.five, borderRadius: Spacing.three, gap: Spacing.three },
+  hero: { padding: Spacing.five, borderRadius: Spacing.four, gap: Spacing.five, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  heroText: { flexGrow: 1, flexBasis: 320, flexShrink: 1, gap: Spacing.three },
+  phone: { width: 300, maxWidth: '100%', flexShrink: 0, aspectRatio: 396 / 812, borderRadius: Spacing.three, alignSelf: 'center', overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
+  planShot: { width: '100%', aspectRatio: 1280 / 800, borderRadius: Spacing.two, overflow: 'hidden' },
   button: { paddingVertical: Spacing.three, paddingHorizontal: Spacing.four, borderRadius: 8 },
-  day: { flexDirection: 'row', gap: Spacing.three },
-  dayName: { width: 48 },
   steps: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   step: { flexGrow: 1, flexBasis: 220 },
 });
