@@ -172,6 +172,7 @@ const dict = {
   wt_progression_run: { en: 'Progression run', ar: 'جري تصاعدي' },
   wt_rest_day: { en: 'Rest day', ar: 'يوم راحة' },
   sign_in: { en: 'Sign in', ar: 'تسجيل الدخول' },
+  start_now: { en: 'Start now', ar: 'ابدأ الآن' },
   create_account: { en: 'Create account', ar: 'إنشاء حساب' },
   email: { en: 'Email', ar: 'البريد الإلكتروني' },
   password: { en: 'Password', ar: 'كلمة المرور' },

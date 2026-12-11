@@ -124,8 +124,7 @@ export default function Welcome() {
             </T>
             <T style={[styles.sub, styles.center]}>{t('landing_sub')}</T>
             <View style={[styles.row, styles.centerRow]}>
-              <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
-              <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={M.inkSoft} textColor={M.ink} />
+              <Cta primary label={t('start_now')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
             </View>
             <View style={[styles.frame, styles.phoneFrame, { backgroundColor: surface }]}>
               <View style={styles.phone}>
@@ -172,7 +171,7 @@ export default function Welcome() {
                 </T>
               ))}
             </T>
-            <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
+            <Cta primary label={t('start_now')} onPress={() => go('sign-up')} color={M.accent} textColor={M.onAccent} />
           </View>
 
           <T type="small" style={styles.center}>{t('not_medical')}</T>
