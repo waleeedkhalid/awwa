@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,6 +48,9 @@ type Form = {
   answers: Partial<Record<(typeof QUESTIONS)[number], boolean>>;
 };
 
+// Health answers and injury notes are never written to device storage.
+const DRAFT_SKIP = ['answers', 'injuries'] as const;
+
 const initial: Form = {
   consents: [], birthYear: '', gender: '', weight: '', height: '', newRunner: false, months: '',
   weeklyKm: '', longestKm: '', injuries: '', resKm: '', resTime: '', resDate: '', goal: null,
@@ -54,7 +58,9 @@ const initial: Form = {
 };
 
 export default function Onboarding() {
-  const { t, locale, setLocale, refreshProfile } = useSession();
+  const { t, locale, setLocale, refreshProfile, session } = useSession();
+  const draftKey = `onboarding_draft:${session?.user.id}`;
+  const [restored, setRestored] = useState(false);
   const theme = useTheme();
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(initial);
@@ -68,6 +74,23 @@ export default function Onboarding() {
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false }); // new step starts at the top
   }, [step]);
+  useEffect(() => {
+    AsyncStorage.getItem(draftKey)
+      .then((raw) => {
+        if (!raw) return;
+        const d = JSON.parse(raw) as { step: number; f: Partial<Form> };
+        setF((p) => ({ ...p, ...d.f }));
+        setStep(Math.min(Math.max(d.step, 0), STEPS - 1));
+        if (d.f.consents?.length === CONSENTS.length) posthog?.optIn();
+      })
+      .catch(() => AsyncStorage.removeItem(draftKey)) // corrupt draft: start clean
+      .finally(() => setRestored(true));
+  }, [draftKey]);
+  useEffect(() => {
+    if (!restored) return; // don't overwrite a saved draft with the empty form
+    const kept = Object.fromEntries(Object.entries(f).filter(([k]) => !(DRAFT_SKIP as readonly string[]).includes(k)));
+    AsyncStorage.setItem(draftKey, JSON.stringify({ step, f: kept })).catch(() => {});
+  }, [f, step, restored, draftKey]);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((p) => ({ ...p, [k]: v }));
     if (k === errorField) setErrorField(null); // editing the flagged field clears its mark
@@ -169,6 +192,7 @@ export default function Onboarding() {
       locale,
     });
     posthog?.logger.info('onboarding saved', { goal_type: f.goal, goal_mode: payload.goal.goal_mode });
+    AsyncStorage.removeItem(draftKey).catch(() => {});
     await refreshProfile(); // route guard moves the user into the app
   }
 
@@ -198,7 +222,7 @@ export default function Onboarding() {
         <ScrollView ref={scroll} contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
           <View style={styles.top}>
             <ThemedText type="small" themeColor="textSecondary">{t('step_of', { n: step + 1, total: STEPS })}</ThemedText>
-            <Pressable style={styles.link} onPress={() => supabase.auth.signOut()} accessibilityRole="button">
+            <Pressable style={styles.link} onPress={() => AsyncStorage.removeItem(draftKey).finally(() => supabase.auth.signOut())} accessibilityRole="button">
               <ThemedText type="small" themeColor="textSecondary">{t('sign_out')}</ThemedText>
             </Pressable>
           </View>
