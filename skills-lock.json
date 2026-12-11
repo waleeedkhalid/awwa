@@ -1,10 +1,24 @@
 {
   "skills": {
+    "design-system": {
+      "commit": "95b29e8302d486bb41278b3e0d3602637d7e059a",
+      "computedHash": "e18c068a2f22c82aac10cd2ea946720acc54c26a6c1cb93031106fe163766730",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
     "designing-data-intensive-applications": {
       "commit": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
       "computedHash": "f2116c114e204836811563f2af71cb775a42a6d4b0e910dd46623bd0af08e7ba",
       "skillPath": "designing-data-intensive-applications/SKILL.md",
       "source": "ciembor/agent-rules-books",
+      "sourceType": "github"
+    },
+    "sleek-design-mobile-apps": {
+      "commit": "fd46bd2eaf28707c339eda1f6b832a12b2b63e5a",
+      "computedHash": "2af677afd3763c6291f1cca82f0d2641be0e190763fba710e1769d7186f16614",
+      "skillPath": "skills/design-mobile-apps/SKILL.md",
+      "source": "sleekdotdesign/agent-skills",
       "sourceType": "github"
     }
   },
