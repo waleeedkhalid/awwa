@@ -16,10 +16,6 @@ export default function Dashboard() {
   const { data, failed, refreshing, refresh } = useDashboard();
 
   const wt = (w: Planned) => t(`wt_${w.workout_type}` as StringKey);
-  const target = (w: Planned) =>
-    [w.target_distance_m ? `${formatKm(w.target_distance_m)} ${t('unit_km')}` : null, w.target_duration_s ? formatDuration(w.target_duration_s) : null]
-      .filter(Boolean)
-      .join(' · ');
   const logLine = (l: WorkoutLog) =>
     l.completion_status === 'missed'
       ? t('status_missed')
@@ -74,9 +70,15 @@ export default function Dashboard() {
               <ThemedText type="subtitle">{t('no_workout_today')}</ThemedText>
             ) : (
               data.today.map((w) => (
-                <View key={w.id}>
-                  <ThemedText type="title">{wt(w)}</ThemedText>
-                  <ThemedText>{target(w)}</ThemedText>
+                <View key={w.id} style={styles.heroBody}>
+                  <ThemedText type="smallBold" themeColor="accentText">{wt(w)}</ThemedText>
+                  {w.target_distance_m ? (
+                    <View style={styles.bigRow}>
+                      <ThemedText style={styles.big} themeColor="accentText">{formatKm(w.target_distance_m)}</ThemedText>
+                      <ThemedText type="subtitle" themeColor="accentText">{t('unit_km')}</ThemedText>
+                    </View>
+                  ) : null}
+                  {w.target_duration_s ? <ThemedText themeColor="accentText">{formatDuration(w.target_duration_s)}</ThemedText> : null}
                 </View>
               ))
             )}
@@ -101,6 +103,8 @@ export default function Dashboard() {
               {Array.from({ length: 7 }, (_, i) => addDays(weekRange().start, i)).map((d) => {
                 const ws = data.week.filter((w) => w.scheduled_date === d && w.workout_type !== 'rest_day');
                 const isToday = d === todayStr();
+                const log = data.history.find((l) => l.workout_date === d);
+                const mark = log ? (log.completion_status === 'missed' ? '–' : '✓') : ws.length ? '•' : '';
                 return (
                   <ThemedView key={d} type={isToday ? 'accent' : 'backgroundElement'} style={styles.day}>
                     <ThemedText type="smallBold" themeColor={isToday ? 'accentText' : 'textSecondary'}>
@@ -109,6 +113,7 @@ export default function Dashboard() {
                     <ThemedText type="small" themeColor={isToday ? 'accentText' : 'text'}>
                       {ws.length ? ws.map(wt).join(' + ') : '–'}
                     </ThemedText>
+                    <ThemedText type="smallBold" themeColor={isToday ? 'accentText' : 'textSecondary'}>{mark}</ThemedText>
                   </ThemedView>
                 );
               })}
@@ -128,7 +133,7 @@ export default function Dashboard() {
               </View>
               {race !== null && (
                 <View style={styles.countdown}>
-                  <ThemedText type="title">{race >= 0 ? race : '–'}</ThemedText>
+                  <ThemedText style={styles.big}>{race >= 0 ? race : '–'}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {race >= 0 ? t('race_countdown') : t('race_passed')}
                   </ThemedText>
@@ -158,9 +163,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
+  heroBody: { gap: Spacing.one },
+  bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
+  big: { fontSize: 64, lineHeight: 68, fontWeight: 700 },
   hero: { padding: Spacing.four, gap: Spacing.three },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  day: { flexGrow: 1, flexBasis: 72, padding: Spacing.two, borderRadius: Spacing.two, gap: Spacing.half },
+  day: { flexGrow: 1, flexBasis: 72, padding: Spacing.two, borderRadius: Spacing.three, gap: Spacing.half, alignItems: 'center' },
   goalRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center' },
   countdown: { alignItems: 'center' },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
