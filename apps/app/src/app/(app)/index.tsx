@@ -2,6 +2,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, Metric } from '@/components/card';
+import { WeekDots } from '@/components/week-dots';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -95,6 +96,18 @@ export default function Dashboard() {
               return <Metric label={t('plan_progress')} value={p === undefined ? '–' : String(p)} unit={p === undefined ? undefined : '%'} progress={p} />;
             })()}
           </View>
+
+          <Card title={t('weekly_distance')}>
+            <WeekDots
+              days={Array.from({ length: 7 }, (_, i) => {
+                const d = addDays(weekRange().start, i);
+                const m = (data?.history ?? [])
+                  .filter((l) => l.workout_date === d && l.completion_status !== 'missed')
+                  .reduce((a, l) => a + (l.distance_m ?? 0), 0);
+                return { label: formatWeekday(d, locale), km: m / 1000, today: d === todayStr() };
+              })}
+            />
+          </Card>
 
           {!!data?.week.length && (
             <View style={styles.weekRow}>
