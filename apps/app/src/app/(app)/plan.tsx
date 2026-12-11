@@ -64,8 +64,6 @@ export default function PlanScreen() {
 
   const plan = view?.plan;
   const today = todayStr();
-  const target = (d: number | null, s: number | null) =>
-    [d ? `${formatKm(d)} ${t('unit_km')}` : null, s ? formatDuration(s) : null].filter(Boolean).join(' · ');
 
   return (
     <ThemedView style={styles.container}>
@@ -92,10 +90,20 @@ export default function PlanScreen() {
                         <ThemedView type={x.scheduled_date === today ? 'accent' : 'backgroundElement'} style={styles.rowBox}>
                         <Pressable disabled={!movable} onPress={() => setOpen(open === x.id ? null : x.id)} style={styles.line}>
                           <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'textSecondary'} style={styles.date}>{formatDay(x.scheduled_date, locale)}</ThemedText>
-                          <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'text'} style={styles.flex}>
-                            {t(`wt_${x.workout_type}` as StringKey)}
-                            {target(x.target_distance_m, x.target_duration_s) ? ` · ${target(x.target_distance_m, x.target_duration_s)}` : ''}
-                          </ThemedText>
+                          <View style={styles.flex}>
+                            <ThemedText type="smallBold" themeColor={x.scheduled_date === today ? 'accentText' : 'text'}>
+                              {t(`wt_${x.workout_type}` as StringKey)}
+                            </ThemedText>
+                            {x.target_duration_s ? (
+                              <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'textSecondary'}>{formatDuration(x.target_duration_s)}</ThemedText>
+                            ) : null}
+                          </View>
+                          {x.target_distance_m ? (
+                            <View style={styles.dist}>
+                              <ThemedText style={styles.num} themeColor={x.scheduled_date === today ? 'accentText' : 'text'}>{formatKm(x.target_distance_m)}</ThemedText>
+                              <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'textSecondary'}>{t('unit_km')}</ThemedText>
+                            </View>
+                          ) : null}
                         </Pressable>
                         </ThemedView>
                         {open === x.id && (
@@ -127,8 +135,10 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', alignItems: 'center' },
   gap: { gap: Spacing.two },
-  line: { flexDirection: 'row', gap: Spacing.three },
-  rowBox: { padding: Spacing.two, borderRadius: Spacing.two },
+  line: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center' },
+  dist: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.one },
+  num: { fontSize: 28, lineHeight: 32, fontWeight: 700 },
+  rowBox: { padding: Spacing.three, borderRadius: Spacing.three },
   date: { width: 96 },
   past: { opacity: 0.55 },
   flex: { flex: 1 },
