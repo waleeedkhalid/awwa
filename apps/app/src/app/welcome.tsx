@@ -70,6 +70,19 @@ export default function Welcome() {
     return () => clearInterval(id);
   }, [total, still, locale]);
   const typed = still ? total : tick.locale === locale ? tick.n : 0;
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    if (still) return;
+    const id = setInterval(() => setOn((v) => !v), 530);
+    return () => clearInterval(id);
+  }, [still]);
+  const fs = wide ? 60 : 36;
+  // Zero-width wrapper so the caret never shifts the text around it.
+  const caret = still ? null : (
+    <View style={{ width: 0, height: fs * 0.9 }}>
+      <View style={{ position: 'absolute', width: 3, height: fs * 0.9, backgroundColor: M.ink, opacity: on ? 1 : 0 }} />
+    </View>
+  );
   const n1 = Math.min(typed, plain.length);
   const n2 = Math.max(0, typed - plain.length);
   const card = { backgroundColor: M.card };
@@ -90,8 +103,10 @@ export default function Welcome() {
             <T type="smallBold" style={{ color: M.accentInk }}>{t('landing_offer')}</T>
             <T style={[wide ? styles.h1 : styles.h3, styles.center]}>
               {plain.slice(0, n1)}
+              {n2 === 0 && caret}
               <T style={{ color: 'transparent' }}>{plain.slice(n1)}</T>
               <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{last?.slice(0, n2)}</T>
+              {n2 > 0 && caret}
               <T style={[wide ? styles.h1 : styles.h3, { color: 'transparent' }]}>{last?.slice(n2)}</T>
             </T>
             <T style={[styles.sub, styles.center]}>{t('landing_sub')}</T>
