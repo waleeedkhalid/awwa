@@ -25,7 +25,7 @@ Rule: never hardcode colors, spacing or fonts. Use `useTheme()`, `Spacing` and `
 
 Notes:
 - Always pair `accent` backgrounds with `accentText`.
-- `linkPrimary` text uses `Colors.light.accent` directly, so it does not switch in dark mode.
+- `linkPrimary` text defaults to the themed `accent` color.
 
 ## Typography
 
