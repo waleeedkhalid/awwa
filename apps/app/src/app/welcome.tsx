@@ -59,6 +59,19 @@ export default function Welcome() {
 
   const title = t('landing_title').split(' ');
   const last = title.pop();
+  const plain = title.join(' ') + ' ';
+
+  // Typing effect: the full text is always laid out (the unseen rest is transparent) so nothing jumps.
+  const total = plain.length + (last?.length ?? 0);
+  const [tick, setTick] = useState({ locale, n: 0 });
+  useEffect(() => {
+    if (still) return;
+    const id = setInterval(() => setTick((c) => (c.locale !== locale ? { locale, n: 1 } : c.n >= total ? c : { locale, n: c.n + 1 })), 70);
+    return () => clearInterval(id);
+  }, [total, still, locale]);
+  const typed = still ? total : tick.locale === locale ? tick.n : 0;
+  const n1 = Math.min(typed, plain.length);
+  const n2 = Math.max(0, typed - plain.length);
   const card = { backgroundColor: M.card };
 
   return (
@@ -76,7 +89,10 @@ export default function Welcome() {
           <View style={styles.hero}>
             <T type="smallBold" style={{ color: M.accentInk }}>{t('landing_offer')}</T>
             <T style={[wide ? styles.h1 : styles.h3, styles.center]}>
-              {title.join(' ')} <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{last}</T>
+              {plain.slice(0, n1)}
+              <T style={{ color: 'transparent' }}>{plain.slice(n1)}</T>
+              <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{last?.slice(0, n2)}</T>
+              <T style={[wide ? styles.h1 : styles.h3, { color: 'transparent' }]}>{last?.slice(n2)}</T>
             </T>
             <T style={[styles.sub, styles.center]}>{t('landing_sub')}</T>
             <View style={[styles.row, styles.centerRow]}>
