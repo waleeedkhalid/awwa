@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "designing-data-intensive-applications": {
+      "commit": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+      "computedHash": "f2116c114e204836811563f2af71cb775a42a6d4b0e910dd46623bd0af08e7ba",
+      "skillPath": "designing-data-intensive-applications/SKILL.md",
+      "source": "ciembor/agent-rules-books",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
