@@ -5,7 +5,7 @@
 
 import '@/global.css';
 
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 // Layer 1: primitives (raw values). Layer 2: semantic roles below. Screens only use roles, never hex.
 const palette = {
@@ -102,3 +102,15 @@ export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 /** Web top nav floats over the page; keep content clear of it. */
 export const TopNavInset = Platform.OS === 'web' ? 72 : 0;
+
+// Cairo covers Arabic and Latin. RN needs one family name per weight.
+const cairoByWeight: Record<string, string> = {
+  '400': 'Cairo_400Regular',
+  '500': 'Cairo_500Medium',
+  '600': 'Cairo_600SemiBold',
+  '700': 'Cairo_700Bold',
+};
+export function cairo(style: unknown) {
+  const w = String((StyleSheet.flatten(style as never) as { fontWeight?: string | number } | undefined)?.fontWeight ?? 500);
+  return { fontFamily: cairoByWeight[w] ?? (Number(w) >= 700 ? cairoByWeight['700'] : cairoByWeight['500']), fontWeight: undefined };
+}

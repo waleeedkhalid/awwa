@@ -10,7 +10,7 @@ export function Field({ label, ...rest }: TextInputProps & { label: string }) {
     <View style={styles.field}>
       <ThemedText type="small">{label}</ThemedText>
       <TextInput
-        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+        style={[styles.input, { fontFamily: 'Cairo_500Medium' }, { color: theme.text, borderColor: theme.backgroundSelected }]}
         placeholderTextColor={theme.textSecondary}
         {...rest}
       />
