@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
@@ -71,6 +72,7 @@ export default function PlanScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.back}><BackButton /></View>
           {loaded && !plan && <ThemedText type="small">{t('no_plan')}</ThemedText>}
 
           {plan && (
@@ -133,6 +135,7 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
+  back: { alignItems: 'flex-start' },
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
