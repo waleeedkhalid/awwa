@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,12 @@ import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 type Status = 'completed' | 'partial' | 'missed';
+
+const uuid = () =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 3) | 8).toString(16);
+  });
 
 export default function LogWorkout() {
   const { t, session } = useSession();
@@ -52,6 +58,8 @@ export default function LogWorkout() {
   const durS = parseDuration(time);
   const previewPace = distM && durS && !Number.isNaN(distM) && !Number.isNaN(durS) ? durS / distM : null; // s per km (km input)
 
+  const attempt = useRef<string | null>(null);
+
   async function save() {
     setNotice(null);
     if (!validDay) return setError('err_date');
@@ -61,7 +69,10 @@ export default function LogWorkout() {
     }
     setError(null);
     setBusy(true);
+    // Same id on every retry of this submission: a timeout with unknown success cannot create a duplicate log.
+    attempt.current ??= uuid();
     const { error: e } = await supabase.from('workout_logs').insert({
+      id: attempt.current,
       user_id: session!.user.id,
       workout_date: validDay,
       completion_status: status,
@@ -73,7 +84,7 @@ export default function LogWorkout() {
       pain_details: pain && painText.trim() ? painText.trim() : null,
     });
     setBusy(false);
-    if (e) {
+    if (e && e.code !== '23505') {
       posthog?.capture('workout_log_failed', { error_code: e.code ?? null });
       return setError('err_save');
     }
@@ -88,6 +99,7 @@ export default function LogWorkout() {
     setPain(false);
     setPainText('');
     setLinked(null);
+    attempt.current = null;
     setNotice('saved');
   }
 
