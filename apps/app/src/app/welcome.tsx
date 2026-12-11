@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   h5: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
   sub: { fontSize: 18, lineHeight: 28, fontWeight: '400', maxWidth: 680 },
   hero: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 48, paddingTop: 24 },
-  heroText: { flexGrow: 1, flexBasis: 340, flexShrink: 1, gap: 24, maxWidth: 680 },
+  heroText: { flexGrow: 1, flexBasis: 340, flexShrink: 1, gap: 24 },
   // Outer 16 radius with 8 padding gives an inner radius of 8.
   frame: { borderRadius: 16, padding: 8 },
   phoneFrame: { width: 300, maxWidth: '100%', flexShrink: 0, marginHorizontal: 'auto' },
