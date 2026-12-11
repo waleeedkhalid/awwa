@@ -7,7 +7,7 @@ import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { addDays, formatDay, formatDuration, formatKm, todayStr } from '@/lib/dates';
 import { api } from '@/lib/api';
 import { posthog } from '@/lib/posthog';
@@ -124,7 +124,7 @@ export default function PlanScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
-  content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap', alignItems: 'center' },
   gap: { gap: Spacing.two },
   line: { flexDirection: 'row', gap: Spacing.three },

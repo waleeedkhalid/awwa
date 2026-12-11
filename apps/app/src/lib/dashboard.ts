@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { todayStr, weekRange } from '@/lib/dates';
+import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 type T = Database['public']['Tables'];
@@ -100,19 +101,23 @@ export async function fetchDashboard(): Promise<Dashboard> {
 }
 
 export function useDashboard() {
+  const { session } = useSession();
   const [data, setData] = useState<Dashboard | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Wait for the session: a cold load otherwise queries as anon and RLS returns empty rows.
   const load = useCallback(
     () =>
-      fetchDashboard()
+      !session
+        ? Promise.resolve()
+        : fetchDashboard()
         .then((d) => {
           setData(d);
           setFailed(false);
         })
         .catch(() => setFailed(true)),
-    [],
+    [session],
   );
 
   useFocusEffect(

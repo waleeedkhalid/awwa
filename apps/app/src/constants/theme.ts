@@ -71,3 +71,5 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+/** Web top nav floats over the page; keep content clear of it. */
+export const TopNavInset = Platform.OS === 'web' ? 72 : 0;

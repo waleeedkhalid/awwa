@@ -8,7 +8,7 @@ import { Chip } from '@/components/chip';
 import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPace, todayStr } from '@/lib/dates';
 import { plannedOnDate, type Planned } from '@/lib/dashboard';
@@ -183,7 +183,7 @@ export default function LogWorkout() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
-  content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   field: { gap: Spacing.one },
   pair: { flexDirection: 'row', gap: Spacing.three },
   half: { flex: 1 },

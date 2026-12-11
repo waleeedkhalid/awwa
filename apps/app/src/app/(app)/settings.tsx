@@ -8,7 +8,7 @@ import { Chip } from '@/components/chip';
 import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { parseNumber, type StringKey } from '@/lib/i18n';
 import { posthog } from '@/lib/posthog';
@@ -144,7 +144,7 @@ export default function Settings() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
-  content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   field: { gap: Spacing.one },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },

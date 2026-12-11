@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Stat } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { addDays, daysUntil, formatDay, formatDuration, formatKm, formatPace, formatWeekday, todayStr, weekRange } from '@/lib/dates';
 import { useDashboard, type Planned, type WorkoutLog } from '@/lib/dashboard';
 import type { StringKey } from '@/lib/i18n';
@@ -156,11 +156,11 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
-  content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   hero: { padding: Spacing.four, gap: Spacing.three },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  day: { flexGrow: 1, flexBasis: 88, padding: Spacing.two, borderRadius: Spacing.two, gap: Spacing.half },
+  day: { flexGrow: 1, flexBasis: 72, padding: Spacing.two, borderRadius: Spacing.two, gap: Spacing.half },
   goalRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center' },
   countdown: { alignItems: 'center' },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },

@@ -34,5 +34,5 @@ export function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
-  stat: { flex: 1, minWidth: 140, gap: Spacing.one },
+  stat: { flex: 1, minWidth: 110, gap: Spacing.one },
 });
