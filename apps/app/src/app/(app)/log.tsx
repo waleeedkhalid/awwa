@@ -146,7 +146,10 @@ export default function LogWorkout() {
               {previewPace && (
                 <Card tone="accent">
                   <ThemedText type="smallBold" themeColor="accentText">{t('avg_pace')}</ThemedText>
-                  <ThemedText type="subtitle" themeColor="accentText">{formatPace(previewPace)}{t('per_km')}</ThemedText>
+                  <View style={styles.paceRow}>
+                    <ThemedText style={styles.big} themeColor="accentText">{formatPace(previewPace)}</ThemedText>
+                    <ThemedText type="subtitle" themeColor="accentText">{t('per_km')}</ThemedText>
+                  </View>
                 </Card>
               )}
             </>
@@ -189,5 +192,7 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
-  primary: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
+  primary: { alignItems: 'center', padding: Spacing.three, borderRadius: Spacing.three },
+  paceRow: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.one },
+  big: { fontSize: 56, lineHeight: 60, fontWeight: 700 },
 });
