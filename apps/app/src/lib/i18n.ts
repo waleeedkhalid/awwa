@@ -13,6 +13,7 @@ const dict = {
     en: 'This app offers general fitness guidance. It is not intended for medical purposes and does not diagnose, treat or prevent any condition.',
     ar: 'يقدّم هذا التطبيق إرشادات لياقة عامة. وهو غير مخصص للأغراض الطبية ولا يشخّص أي حالة ولا يعالجها ولا يمنعها.',
   },
+  landing_words: { en: 'week|goal|schedule', ar: 'أسبوعك|هدفك|جدولك' },
   landing_title: { en: 'A running plan that fits your week', ar: 'خطة جري تناسب أسبوعك' },
   landing_sub: {
     en: 'Tell us your goal and your free days. AWWA builds your plan and adjusts it as you log your runs.',

@@ -57,19 +57,34 @@ export default function Welcome() {
   const progress = Math.min(1, Math.max(0, (scrollY + height * 0.7 - tag.y) / (tag.h + height * 0.2)));
   const surface = M.panel;
 
-  const title = t('landing_title').split(' ');
-  const last = title.pop();
-  const plain = title.join(' ') + ' ';
+  const rotating = t('landing_words').split('|');
+  const plain = t('landing_title').split(' ').slice(0, -1).join(' ') + ' ';
+  const widest = rotating.reduce((a, w) => (w.length > a.length ? w : a), '');
 
-  // Typing effect: the full text is always laid out (the unseen rest is transparent) so nothing jumps.
-  const total = plain.length + (last?.length ?? 0);
-  const [tick, setTick] = useState({ locale, n: 0 });
+  // Typewriter: types the prefix once, then types a word, holds, deletes it, and moves to the next.
+  const [tick, setTick] = useState({ locale, p: 0, w: 0, n: 0, h: 0, del: false });
   useEffect(() => {
     if (still) return;
-    const id = setInterval(() => setTick((c) => (c.locale !== locale ? { locale, n: 1 } : c.n >= total ? c : { locale, n: c.n + 1 })), 70);
+    const id = setInterval(
+      () =>
+        setTick((c) => {
+          if (c.locale !== locale) return { locale, p: 1, w: 0, n: 0, h: 0, del: false };
+          if (c.p < plain.length) return { ...c, p: c.p + 1 };
+          const cur = rotating[c.w % rotating.length];
+          if (c.del) return c.n > 0 ? { ...c, n: c.n - 1 } : { ...c, w: (c.w + 1) % rotating.length, del: false };
+          if (c.n < cur.length) return { ...c, n: c.n + 1 };
+          return c.h < 24 ? { ...c, h: c.h + 1 } : { ...c, h: 0, del: true };
+        }),
+      75,
+    );
     return () => clearInterval(id);
-  }, [total, still, locale]);
-  const typed = still ? total : tick.locale === locale ? tick.n : 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plain, still, locale]);
+  const live = tick.locale === locale ? tick : { p: 0, w: 0, n: 0 };
+  const word = rotating[live.w % rotating.length];
+  const n1 = still ? plain.length : live.p;
+  const shown = still ? rotating[0] : word.slice(0, live.n);
+  const filler = widest.slice(shown.length);
   const [on, setOn] = useState(true);
   useEffect(() => {
     if (still) return;
@@ -83,8 +98,6 @@ export default function Welcome() {
       <View style={{ position: 'absolute', width: 3, height: fs * 0.9, backgroundColor: M.ink, opacity: on ? 1 : 0 }} />
     </View>
   );
-  const n1 = Math.min(typed, plain.length);
-  const n2 = Math.max(0, typed - plain.length);
   const card = { backgroundColor: M.card };
 
   return (
@@ -101,13 +114,13 @@ export default function Welcome() {
 
           <View style={styles.hero}>
             <T type="smallBold" style={{ color: M.accentInk }}>{t('landing_offer')}</T>
-            <T style={[wide ? styles.h1 : styles.h3, styles.center]}>
+            <T accessibilityLabel={t('landing_title')} style={[wide ? styles.h1 : styles.h3, styles.center]}>
               {plain.slice(0, n1)}
-              {n2 === 0 && caret}
+              {n1 < plain.length && caret}
               <T style={{ color: 'transparent' }}>{plain.slice(n1)}</T>
-              <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{last?.slice(0, n2)}</T>
-              {n2 > 0 && caret}
-              <T style={[wide ? styles.h1 : styles.h3, { color: 'transparent' }]}>{last?.slice(n2)}</T>
+              <T style={[wide ? styles.h1 : styles.h3, { color: M.accentInk }]}>{shown}</T>
+              {n1 >= plain.length && caret}
+              <T style={[wide ? styles.h1 : styles.h3, { color: 'transparent' }]}>{filler}</T>
             </T>
             <T style={[styles.sub, styles.center]}>{t('landing_sub')}</T>
             <View style={[styles.row, styles.centerRow]}>
