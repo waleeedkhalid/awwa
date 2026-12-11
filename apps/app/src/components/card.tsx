@@ -23,16 +23,36 @@ export function Card({ title, tone, children, style }: ViewProps & { title?: str
   );
 }
 
-export function Stat({ label, value }: { label: string; value: string }) {
+/** Big-number tile: label + arrow, thin numeral, optional hint and 0-100 progress bar. */
+export function Metric({ label, value, unit, hint, progress }: { label: string; value: string; unit?: string; hint?: string; progress?: number }) {
+  const theme = useTheme();
   return (
-    <View style={styles.stat}>
-      <ThemedText type="small" themeColor="textSecondary">{label}</ThemedText>
-      <ThemedText type="subtitle">{value}</ThemedText>
-    </View>
+    <ThemedView type="backgroundElement" style={styles.metric}>
+      <View style={styles.metricHead}>
+        <ThemedText type="small">{label}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">↗</ThemedText>
+      </View>
+      <View style={styles.metricRow}>
+        <ThemedText style={styles.numeral}>{value}</ThemedText>
+        {unit ? <ThemedText type="subtitle" style={styles.unit}>{unit}</ThemedText> : null}
+      </View>
+      {hint ? <ThemedText type="small" themeColor="textSecondary">{hint}</ThemedText> : null}
+      {progress !== undefined && (
+        <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+          <View style={[styles.fill, { width: `${Math.min(100, Math.max(0, progress))}%`, backgroundColor: theme.accent }]} />
+        </View>
+      )}
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
-  stat: { flex: 1, minWidth: 110, gap: Spacing.one },
+  metric: { flexGrow: 1, flexBasis: 150, padding: Spacing.three, borderRadius: Spacing.four, gap: Spacing.two },
+  metricHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  metricRow: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.one },
+  numeral: { fontSize: 44, lineHeight: 50, fontWeight: 400 },
+  unit: { fontSize: 20, lineHeight: 26, fontWeight: 400 },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4 },
+  card: { padding: Spacing.three, borderRadius: Spacing.four, gap: Spacing.two },
 });

@@ -26,7 +26,7 @@ export const Colors = {
   light: {
     text: palette.forest,
     background: palette.cream,
-    backgroundElement: palette.butter,
+    backgroundElement: palette.white,
     backgroundSelected: palette.butterDeep,
     textSecondary: palette.moss,
     accent: palette.sage,

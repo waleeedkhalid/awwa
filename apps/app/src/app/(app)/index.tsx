@@ -1,7 +1,7 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, Stat } from '@/components/card';
+import { Card, Metric } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, TopNavInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -84,19 +84,17 @@ export default function Dashboard() {
             )}
           </Card>
 
-          <Card>
-            <View style={styles.stats}>
-              <Stat label={t('weekly_distance')} value={`${formatKm(data?.weekDistanceM ?? 0)} ${t('unit_km')}`} />
-              <Stat
-                label={t('completion_rate')}
-                value={data?.completion ? `${Math.round((100 * data.completion.done) / data.completion.due)}%` : '–'}
-              />
-              <Stat
-                label={t('plan_progress')}
-                value={data?.progress ? `${Math.round((100 * data.progress.done) / data.progress.total)}%` : '–'}
-              />
-            </View>
-          </Card>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
+            <Metric label={t('weekly_distance')} value={formatKm(data?.weekDistanceM ?? 0)} unit={t('unit_km')} />
+            {(() => {
+              const c = data?.completion ? Math.round((100 * data.completion.done) / data.completion.due) : undefined;
+              return <Metric label={t('completion_rate')} value={c === undefined ? '–' : String(c)} unit={c === undefined ? undefined : '%'} progress={c} />;
+            })()}
+            {(() => {
+              const p = data?.progress ? Math.round((100 * data.progress.done) / data.progress.total) : undefined;
+              return <Metric label={t('plan_progress')} value={p === undefined ? '–' : String(p)} unit={p === undefined ? undefined : '%'} progress={p} />;
+            })()}
+          </View>
 
           {!!data?.week.length && (
             <View style={styles.weekRow}>
@@ -162,10 +160,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, paddingTop: Spacing.four + TopNavInset, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   heroBody: { gap: Spacing.one },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
-  big: { fontSize: 64, lineHeight: 68, fontWeight: 700 },
+  big: { fontSize: 64, lineHeight: 68, fontWeight: 400 },
   hero: { padding: Spacing.four, gap: Spacing.three },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   day: { flexGrow: 1, flexBasis: 72, padding: Spacing.two, borderRadius: Spacing.three, gap: Spacing.half, alignItems: 'center' },
