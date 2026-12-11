@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
+import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -14,16 +16,31 @@ import { supabase } from '@/lib/supabase';
 
 type Mode = 'sign-in' | 'sign-up';
 
+function authError(e: { code?: string; status?: number }): StringKey {
+  switch (e.code) {
+    case 'invalid_credentials': return 'err_invalid_login';
+    case 'user_already_exists': return 'err_exists';
+    case 'email_not_confirmed': return 'err_unconfirmed';
+    case 'weak_password': return 'err_weak';
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit': return 'err_rate';
+    default: return 'err_network';
+  }
+}
+
 export default function SignIn() {
   const { t, locale, setLocale } = useSession();
   const theme = useTheme();
-  const [mode, setMode] = useState<Mode>('sign-in');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'sign-up' ? 'sign-up' : 'sign-in');
+  const [showPw, setShowPw] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ key?: StringKey; text?: string } | null>(null);
+  const [message, setMessage] = useState<{ key: StringKey } | null>(null);
 
   async function submit() {
+    if (busy || !email || !password) return;
     setBusy(true);
     setMessage(null);
     const creds = { email: email.trim(), password };
@@ -33,7 +50,7 @@ export default function SignIn() {
     if (error) {
       posthog?.capture('auth_failed', { mode, error_code: error.code ?? null, error_status: error.status ?? null });
       posthog?.logger.warn('auth attempt failed', { mode, error_code: error.code ?? null, error_status: error.status ?? null });
-      setMessage({ text: error.message }); // server message, not localized
+      setMessage({ key: authError(error) });
     } else {
       posthog?.capture(mode === 'sign-up' ? 'sign_up_completed' : 'sign_in_completed', {
         email_confirmation_required: mode === 'sign-up' && !data.session,
@@ -46,10 +63,8 @@ export default function SignIn() {
     if (!email.trim()) return setMessage({ key: 'err_enter_email' });
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     if (!error) posthog?.capture('password_reset_requested');
-    setMessage(error ? { text: error.message } : { key: 'reset_sent' });
+    setMessage({ key: error ? authError(error) : 'reset_sent' });
   }
-
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.backgroundSelected }];
 
   return (
     <ThemedView style={styles.container}>
@@ -60,35 +75,39 @@ export default function SignIn() {
         <ThemedView type="accent" style={styles.banner}>
           <ThemedText type="title" themeColor="accentText">{t(mode === 'sign-in' ? 'sign_in' : 'create_account')}</ThemedText>
         </ThemedView>
-        <TextInput
-          style={inputStyle}
-          placeholder={t('email')}
-          placeholderTextColor={theme.textSecondary}
+        <Field
+          label={t('email')}
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
+          returnKeyType="next"
           value={email}
           onChangeText={setEmail}
         />
-        <TextInput
-          style={inputStyle}
-          placeholder={t('password')}
-          placeholderTextColor={theme.textSecondary}
-          secureTextEntry
-          autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
-          value={password}
-          onChangeText={setPassword}
-        />
-        {message && <ThemedText type="small">{message.key ? t(message.key) : message.text}</ThemedText>}
-        <Pressable style={[styles.button, { backgroundColor: theme.accent }]} onPress={submit} disabled={busy || !email || !password}>
+        <View>
+          <Field
+            label={t('password')}
+            secureTextEntry={!showPw}
+            autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+            returnKeyType="go"
+            onSubmitEditing={submit}
+            value={password}
+            onChangeText={setPassword}
+          />
+          <Pressable style={styles.toggle} onPress={() => setShowPw(!showPw)} accessibilityRole="button" hitSlop={8}>
+            <ThemedText type="small">{t(showPw ? 'hide' : 'show')}</ThemedText>
+          </Pressable>
+        </View>
+        {message && <ThemedText type="small" accessibilityRole="alert">{t(message.key)}</ThemedText>}
+        <Pressable style={[styles.button, { backgroundColor: theme.accent, opacity: busy || !email || !password ? 0.5 : 1 }]} onPress={submit} disabled={busy || !email || !password} accessibilityRole="button">
           <ThemedText themeColor="accentText">{busy ? '…' : t(mode === 'sign-in' ? 'sign_in' : 'sign_up')}</ThemedText>
         </Pressable>
         <ThemedText type="small" themeColor="textSecondary">{t('not_medical')}</ThemedText>
-        <Pressable onPress={() => setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
+        <Pressable style={styles.link} onPress={() => setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
           <ThemedText type="small">{t(mode === 'sign-in' ? 'no_account' : 'have_account')}</ThemedText>
         </Pressable>
         {mode === 'sign-in' && (
-          <Pressable onPress={resetPassword}>
+          <Pressable style={styles.link} onPress={resetPassword}>
             <ThemedText type="small">{t('forgot')}</ThemedText>
           </Pressable>
         )}
@@ -102,6 +121,7 @@ const styles = StyleSheet.create({
   form: { width: '100%', maxWidth: MaxContentWidth / 2, padding: Spacing.four, gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.two },
   banner: { padding: Spacing.four, borderRadius: Spacing.three },
-  input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
-  button: { alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
+  toggle: { position: 'absolute', end: Spacing.three, bottom: Spacing.three, minHeight: 24, justifyContent: 'center' },
+  link: { minHeight: 44, justifyContent: 'center' },
+  button: { alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: Spacing.three, borderRadius: 8 },
 });

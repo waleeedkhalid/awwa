@@ -49,7 +49,7 @@ export default function Welcome() {
 
   const go = (mode: 'sign-up' | 'sign-in') => {
     posthog?.capture('landing_cta_clicked', { mode });
-    router.push('/sign-in');
+    router.push({ pathname: '/sign-in', params: { mode } });
   };
 
   // Each word lights up as the reading line (70% down the screen) passes it.
