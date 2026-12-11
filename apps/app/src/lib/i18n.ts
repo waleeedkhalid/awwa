@@ -19,6 +19,10 @@ const dict = {
     ar: 'أخبرنا بهدفك وأيامك المتاحة. يبني AWWA خطتك ويعدّلها مع تسجيلك لجرياتك.',
   },
   landing_offer: { en: 'Free to use while we launch. No card needed.', ar: 'مجاني أثناء الإطلاق. لا حاجة لبطاقة.' },
+  landing_tagline: {
+    en: 'Tell us your goal and your free days. AWWA turns them into a plan you can follow, one run at a time.',
+    ar: 'أخبرنا بهدفك وأيامك المتاحة. يحوّلها AWWA إلى خطة تتبعها، جرية بعد جرية.',
+  },
   landing_week: { en: 'An example week', ar: 'مثال على أسبوع' },
   landing_week_note: { en: 'Your own plan is built from your goal and free days.', ar: 'تُبنى خطتك من هدفك وأيامك المتاحة.' },
   landing_s1_t: { en: 'Set your goal', ar: 'حدّد هدفك' },
