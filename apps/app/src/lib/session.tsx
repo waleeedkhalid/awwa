@@ -41,7 +41,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string | null>(null);
-  const [locale, setLocaleState] = useState<Locale>('en');
+  const [locale, setLocaleState] = useState<Locale>('ar');
   const [profileAttempt, setProfileAttempt] = useState(0);
 
   useEffect(() => {

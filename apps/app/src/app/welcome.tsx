@@ -70,8 +70,7 @@ export default function Welcome() {
           <View style={styles.nav}>
             <ThemedText style={styles.brand}>AWWA</ThemedText>
             <View style={styles.row}>
-              <Chip label="English" selected={locale === 'en'} onPress={() => setLocale('en')} />
-              <Chip label="العربية" selected={locale === 'ar'} onPress={() => setLocale('ar')} />
+              <Chip label={locale === 'ar' ? 'English' : 'العربية'} onPress={() => setLocale(locale === 'ar' ? 'en' : 'ar')} />
               <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={theme.textSecondary} textColor={theme.text} />
             </View>
           </View>
@@ -81,7 +80,7 @@ export default function Welcome() {
             <ThemedText style={[wide ? styles.h1 : styles.h3, styles.center]}>
               {title.join(' ')} <ThemedText style={[wide ? styles.h1 : styles.h3, { color: theme.accent }]}>{last}</ThemedText>
             </ThemedText>
-            <ThemedText themeColor="textSecondary" style={[styles.sub, styles.center]}>{t('landing_sub')}</ThemedText>
+            <ThemedText themeColor="text" style={[styles.sub, styles.center]}>{t('landing_sub')}</ThemedText>
             <View style={[styles.row, styles.centerRow]}>
               <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={theme.accent} textColor={theme.accentText} />
               <Cta label={t('sign_in')} onPress={() => go('sign-in')} color={theme.textSecondary} textColor={theme.text} />
@@ -100,14 +99,14 @@ export default function Welcome() {
                 <View key={k} style={[styles.step, card]}>
                   <ThemedText style={[styles.h2s, { color: theme.accent }]}>{i + 1}</ThemedText>
                   <ThemedText style={styles.h5}>{t(`landing_${k}_t`)}</ThemedText>
-                  <ThemedText themeColor="textSecondary">{t(`landing_${k}_d`)}</ThemedText>
+                  <ThemedText>{t(`landing_${k}_d`)}</ThemedText>
                 </View>
               ))}
             </View>
             <View style={[styles.wide, card]}>
               <View style={styles.wideText}>
                 <ThemedText style={styles.h5}>{t('landing_week')}</ThemedText>
-                <ThemedText themeColor="textSecondary">{t('landing_week_note')}</ThemedText>
+                <ThemedText>{t('landing_week_note')}</ThemedText>
               </View>
               <View style={styles.planShot}>
                 <Image accessibilityIgnoresInvertColors accessibilityLabel={t('landing_week')} source={require('@/../assets/images/landing-plan.png')} style={styles.fill} resizeMode="cover" />
@@ -134,7 +133,7 @@ export default function Welcome() {
             <Cta primary label={t('create_account')} onPress={() => go('sign-up')} color={theme.accent} textColor={theme.accentText} />
           </View>
 
-          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>{t('not_medical')}</ThemedText>
+          <ThemedText type="small" style={styles.center}>{t('not_medical')}</ThemedText>
         </ScrollView>
       </SafeAreaView>
     </View>

@@ -55,8 +55,7 @@ export default function SignIn() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.form}>
         <View style={styles.row}>
-          <Chip label="English" selected={locale === 'en'} onPress={() => setLocale('en')} />
-          <Chip label="العربية" selected={locale === 'ar'} onPress={() => setLocale('ar')} />
+          <Chip label={locale === 'ar' ? 'English' : 'العربية'} onPress={() => setLocale(locale === 'ar' ? 'en' : 'ar')} />
         </View>
         <ThemedView type="accent" style={styles.banner}>
           <ThemedText type="title" themeColor="accentText">{t(mode === 'sign-in' ? 'sign_in' : 'create_account')}</ThemedText>
