@@ -2,15 +2,15 @@ import type { Database } from '@awwa/shared';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { currentPlan, type Plan, type Planned } from '@/lib/current-plan';
 import { todayStr, weekRange } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 type T = Database['public']['Tables'];
-export type Plan = Pick<T['training_plans']['Row'], 'id' | 'status' | 'start_date' | 'end_date' | 'current_revision_id'>;
 export type Goal = T['goals']['Row'];
 export type Classification = T['runner_classifications']['Row'];
-export type Planned = T['planned_workouts']['Row'];
+export type { Plan, Planned };
 export type WorkoutLog = T['workout_logs']['Row'];
 export type Notification = Pick<T['notifications']['Row'], 'id' | 'type' | 'created_at'>;
 export type SafetyEvent = Pick<T['safety_events']['Row'], 'id' | 'category' | 'action' | 'created_at'>;
@@ -39,13 +39,8 @@ export async function fetchDashboard(): Promise<Dashboard> {
   const today = todayStr();
   const { start, end } = weekRange(today);
 
-  const [plan, goals, cls, history, weekLogs, alerts, notifications] = await Promise.all([
-    supabase
-      .from('training_plans')
-      .select('id, status, start_date, end_date, current_revision_id')
-      .in('status', ['active', 'paused', 'suspended'])
-      .maybeSingle()
-      .then(ok),
+  const [{ plan, workouts: planned }, goals, cls, history, weekLogs, alerts, notifications] = await Promise.all([
+    currentPlan(),
     supabase.from('goals').select('*').in('status', ['active', 'draft']).order('created_at', { ascending: false }).then(ok),
     supabase.from('runner_classifications').select('*').order('created_at', { ascending: false }).limit(1).then(ok),
     supabase.from('workout_logs').select('*').order('workout_date', { ascending: false }).order('created_at', { ascending: false }).limit(10).then(ok),
@@ -53,18 +48,6 @@ export async function fetchDashboard(): Promise<Dashboard> {
     supabase.from('safety_events').select('id, category, action, created_at').is('resolved_at', null).order('created_at', { ascending: false }).then(ok),
     supabase.from('notifications').select('id, type, created_at').is('read_at', null).order('created_at', { ascending: false }).limit(10).then(ok),
   ]);
-
-  const planned: Planned[] = plan?.current_revision_id
-    ? (ok(
-        await supabase
-          .from('planned_workouts')
-          .select('*')
-          .eq('plan_id', plan.id)
-          .eq('revision_id', plan.current_revision_id)
-          .neq('status', 'cancelled')
-          .order('scheduled_date'),
-      ) ?? [])
-    : [];
 
   const linked = plan
     ? ok(
@@ -134,23 +117,8 @@ export function useDashboard() {
   return { data, failed, refreshing, refresh };
 }
 
-/** Planned workouts for one date in the user's current plan revision (to link a log to). */
+/** Planned workouts for one date in the user's active plan (to link a log to). */
 export async function plannedOnDate(date: string): Promise<Planned[]> {
-  const plan = await supabase
-    .from('training_plans')
-    .select('id, current_revision_id')
-    .eq('status', 'active')
-    .maybeSingle()
-    .then(ok);
-  if (!plan?.current_revision_id) return [];
-  const rows = await supabase
-    .from('planned_workouts')
-    .select('*')
-    .eq('plan_id', plan.id)
-    .eq('revision_id', plan.current_revision_id)
-    .eq('scheduled_date', date)
-    .neq('status', 'cancelled')
-    .neq('workout_type', 'rest_day')
-    .then(ok);
-  return rows ?? [];
+  const { workouts } = await currentPlan(['active']);
+  return workouts.filter((w) => w.scheduled_date === date && w.workout_type !== 'rest_day');
 }
