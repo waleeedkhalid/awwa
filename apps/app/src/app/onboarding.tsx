@@ -59,6 +59,7 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(initial);
   const [error, setError] = useState<StringKey | null>(null);
+  const [errorField, setErrorField] = useState<keyof Form | null>(null);
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => {
@@ -67,40 +68,50 @@ export default function Onboarding() {
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false }); // new step starts at the top
   }, [step]);
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => {
+    setF((p) => ({ ...p, [k]: v }));
+    if (k === errorField) setErrorField(null); // editing the flagged field clears its mark
+  };
 
   const isRace = !!f.goal && RACE_GOALS.includes(f.goal);
   const bad = (n: number | null) => Number.isNaN(n);
 
-  function validate(s: number): StringKey | null {
-    if (s === 0 && f.consents.length < CONSENTS.length) return 'err_consent';
+  type Problem = { key: StringKey; field?: keyof Form };
+  function validate(s: number): Problem | null {
+    if (s === 0 && f.consents.length < CONSENTS.length) return { key: 'err_consent' };
     if (s === 1) {
       const y = Number(f.birthYear.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
-      if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) return 'err_year';
-      if ([f.weight, f.height].some((v) => bad(parseNumber(v)))) return 'err_number';
+      if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) return { key: 'err_year', field: 'birthYear' };
+      if (bad(parseNumber(f.weight))) return { key: 'err_number', field: 'weight' };
+      if (bad(parseNumber(f.height))) return { key: 'err_number', field: 'height' };
     }
     if (s === 2) {
-      if ([f.months, f.weeklyKm, f.longestKm, f.resKm].some((v) => bad(parseNumber(v)))) return 'err_number';
+      const nums = [['months', f.months], ['weeklyKm', f.weeklyKm], ['longestKm', f.longestKm]] as const;
+      const badNum = f.newRunner ? undefined : nums.find(([, v]) => bad(parseNumber(v)));
+      if (badNum) return { key: 'err_number', field: badNum[0] };
+      if (bad(parseNumber(f.resKm)) || parseNumber(f.resKm) === 0) return { key: 'err_number', field: 'resKm' };
       const res = [f.resKm, f.resTime, f.resDate].filter((v) => v.trim() !== '').length;
-      if (res !== 0 && res !== 3) return 'err_result';
-      if (bad(parseDuration(f.resTime))) return 'err_time';
-      if (bad(parseDate(f.resDate) as number | null)) return 'err_date';
-      if (parseNumber(f.resKm) === 0) return 'err_number';
+      if (res !== 0 && res !== 3) {
+        return { key: 'err_result', field: f.resKm.trim() === '' ? 'resKm' : f.resTime.trim() === '' ? 'resTime' : 'resDate' };
+      }
+      if (bad(parseDuration(f.resTime))) return { key: 'err_time', field: 'resTime' };
+      if (bad(parseDate(f.resDate) as number | null)) return { key: 'err_date', field: 'resDate' };
     }
     if (s === 3) {
-      if (!f.goal) return 'err_goal';
-      if (isRace && bad(parseDuration(f.targetTime))) return 'err_time';
-      if (isRace && bad(parseDate(f.raceDate) as number | null)) return 'err_date';
+      if (!f.goal) return { key: 'err_goal' };
+      if (isRace && bad(parseDuration(f.targetTime))) return { key: 'err_time', field: 'targetTime' };
+      if (isRace && bad(parseDate(f.raceDate) as number | null)) return { key: 'err_date', field: 'raceDate' };
     }
-    if (s === 4 && f.days.length === 0) return 'err_days';
-    if (s === 5 && QUESTIONS.some((q) => f.answers[q] === undefined)) return 'err_answers';
+    if (s === 4 && f.days.length === 0) return { key: 'err_days' };
+    if (s === 5 && QUESTIONS.some((q) => f.answers[q] === undefined)) return { key: 'err_answers' };
     return null;
   }
 
   async function next() {
-    const err = validate(step);
-    setError(err);
-    if (err) return;
+    const problem = validate(step);
+    setError(problem?.key ?? null);
+    setErrorField(problem?.field ?? null);
+    if (problem) return;
     if (step < STEPS - 1) {
       posthog?.capture('onboarding_step_completed', { step: step + 1, total_steps: STEPS });
       return setStep(step + 1);
@@ -165,12 +176,15 @@ export default function Onboarding() {
     <View style={styles.field}>
       <ThemedText type="small">{t(label)}</ThemedText>
       <TextInput
-        style={[styles.input, { fontFamily: 'Cairo_500Medium', color: theme.text, borderColor: theme.backgroundSelected, textAlign: 'auto' }]}
+        style={[styles.input, { fontFamily: 'Cairo_500Medium', color: theme.text, borderColor: errorField === key ? theme.danger : theme.backgroundSelected, textAlign: 'auto' }]}
+        accessibilityLabel={t(label)}
+        aria-invalid={errorField === key}
         value={f[key] as string}
         onChangeText={(v) => set(key, v as never)}
         placeholderTextColor={theme.textSecondary}
         {...props}
       />
+      {errorField === key && error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
     </View>
   );
 
@@ -317,7 +331,7 @@ export default function Onboarding() {
           {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
 
           <View style={styles.row}>
-            {step > 0 && chip(t('back'), false, () => { setError(null); setStep(step - 1); })}
+            {step > 0 && chip(t('back'), false, () => { setError(null); setErrorField(null); setStep(step - 1); })}
             <Pressable style={[styles.primary, { backgroundColor: theme.accent, opacity: busy ? 0.5 : 1 }]} onPress={next} disabled={busy} accessibilityRole="button">
               <ThemedText themeColor="accentText">
                 {busy ? '…' : step === STEPS - 1 ? t('finish') : t('next')}
