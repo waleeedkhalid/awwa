@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 
 export default function Dashboard() {
   const { t, locale } = useSession();
+  const router = useRouter();
   const { data, failed, refreshing, refresh } = useDashboard();
 
   const wt = (w: Planned) => t(`wt_${w.workout_type}` as StringKey);
@@ -37,7 +39,7 @@ export default function Dashboard() {
         <ScrollView
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-          {failed && <ThemedText type="small">{t('load_failed')}</ThemedText>}
+          {failed && <ThemedText type="small" accessibilityRole="alert">{t('load_failed')}</ThemedText>}
 
           {!!data?.alerts.length && (
             <Card title={t('safety_alerts')} tone="danger">
@@ -48,7 +50,7 @@ export default function Dashboard() {
           {!!data?.notifications.length && (
             <Card title={t('notifications')}>
               {data.notifications.map((n) => (
-                <Pressable key={n.id} onPress={() => markRead(n.id)} style={styles.line}>
+                <Pressable key={n.id} onPress={() => markRead(n.id)} style={[styles.line, styles.tap]} accessibilityRole="button">
                   <ThemedText type="small" style={styles.flex}>{t(`notif_${n.type}` as StringKey)}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">{t('mark_read')}</ThemedText>
                 </Pressable>
@@ -63,7 +65,9 @@ export default function Dashboard() {
           )}
 
           <Card title={t('today')} tone="accent" style={styles.hero}>
-            {!data?.plan ? (
+            {!data ? (
+              <ThemedText type="small">…</ThemedText>
+            ) : !data.plan ? (
               <ThemedText type="small">{t('no_plan')}</ThemedText>
             ) : data.plan.status !== 'active' ? (
               <ThemedText type="small">{t(`plan_status_${data.plan.status}` as StringKey)}</ThemedText>
@@ -80,6 +84,9 @@ export default function Dashboard() {
                     </View>
                   ) : null}
                   {w.target_duration_s ? <ThemedText themeColor="accentText">{formatDuration(w.target_duration_s)}</ThemedText> : null}
+                  <Pressable style={styles.tap} accessibilityRole="button" onPress={() => router.push('/log')}>
+                    <ThemedText type="smallBold" themeColor="accentText">{t('log_workout')} ›</ThemedText>
+                  </Pressable>
                 </View>
               ))
             )}
@@ -182,5 +189,6 @@ const styles = StyleSheet.create({
   goalRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center' },
   countdown: { alignItems: 'center' },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
+  tap: { minHeight: 44, justifyContent: 'center' },
   flex: { flex: 1 },
 });

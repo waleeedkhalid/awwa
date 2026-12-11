@@ -20,6 +20,7 @@ export default function PlanScreen() {
   const [view, setView] = useState<PlanView | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<StringKey | null>(null);
+  const [ok, setOk] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(
@@ -45,6 +46,7 @@ export default function PlanScreen() {
   async function run(call: PromiseLike<{ error: unknown }>) {
     const { error: e } = await call;
     setError(e ? 'err_blocked' : null);
+    setOk(!e);
     setOpen(null);
     load();
   }
@@ -79,6 +81,7 @@ export default function PlanScreen() {
                 {plan.status === 'paused' && <Chip label={t('resume_plan')} onPress={() => run(api.resumePlan(plan.id))} />}
                 <Chip label={t('cancel_plan')} onPress={confirmCancel} />
               </View>
+              {ok && !error && <ThemedText type="smallBold" accessibilityRole="alert">{t('saved_generic')}</ThemedText>}
               {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
 
               {view.weeks.map((w) => (

@@ -66,14 +66,22 @@ export default function Settings() {
     scrollTop.current?.scrollTo({ y: 0 });
   }
 
+  async function removeAccount() {
+    const { error } = await api.deleteAccount();
+    if (error) {
+      setMsg('err_save');
+      scrollTop.current?.scrollTo({ y: 0 });
+    }
+  }
+
   function confirmDelete() {
     if (Platform.OS === 'web') {
-      if (window.confirm(t('delete_confirm'))) api.deleteAccount();
+      if (window.confirm(t('delete_confirm'))) removeAccount();
       return;
     }
     Alert.alert(t('delete_account'), t('delete_confirm'), [
       { text: t('cancel'), style: 'cancel' },
-      { text: t('delete_account'), style: 'destructive', onPress: () => api.deleteAccount() },
+      { text: t('delete_account'), style: 'destructive', onPress: removeAccount },
     ]);
   }
 
