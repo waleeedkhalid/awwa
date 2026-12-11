@@ -1,14 +1,14 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { api } from '@/lib/api';
 import { parseNumber, type StringKey } from '@/lib/i18n';
 import { posthog } from '@/lib/posthog';
@@ -19,7 +19,6 @@ const DAY_ORDER = [7, 1, 2, 3, 4, 5, 6];
 
 export default function Settings() {
   const { t, locale, setLocale, session } = useSession();
-  const theme = useTheme();
   const uid = session!.user.id;
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
@@ -75,18 +74,6 @@ export default function Settings() {
     ]);
   }
 
-  const field = (label: StringKey, value: string, set: (v: string) => void) => (
-    <View style={styles.field}>
-      <ThemedText type="small">{t(label)}</ThemedText>
-      <TextInput
-        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
-        value={value}
-        onChangeText={set}
-        keyboardType="decimal-pad"
-      />
-    </View>
-  );
-
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
@@ -99,8 +86,8 @@ export default function Settings() {
           </Card>
 
           <Card title={t('profile')}>
-            {field('weight', weight, setWeight)}
-            {field('height', height, setHeight)}
+            <Field label={t('weight')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
+            <Field label={t('height')} value={height} onChangeText={setHeight} keyboardType="decimal-pad" />
             <Chip label={t('save')} onPress={saveProfile} />
           </Card>
 

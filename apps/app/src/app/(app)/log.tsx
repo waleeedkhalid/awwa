@@ -1,10 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { Field } from '@/components/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -108,16 +109,7 @@ export default function LogWorkout() {
   );
 
   const input = (label: StringKey, value: string, onChange: (v: string) => void, extra?: object) => (
-    <View style={styles.field}>
-      <ThemedText type="small">{t(label)}</ThemedText>
-      <TextInput
-        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
-        value={value}
-        onChangeText={onChange}
-        placeholderTextColor={theme.textSecondary}
-        {...extra}
-      />
-    </View>
+    <Field label={t(label)} value={value} onChangeText={onChange} {...extra} />
   );
 
   return (
