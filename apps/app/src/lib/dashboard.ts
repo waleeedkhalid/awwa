@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { currentPlan, type Plan, type Planned } from '@/lib/current-plan';
+import { summarize } from '@/lib/dashboard-summary';
 import { todayStr, weekRange } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -22,8 +23,10 @@ export type Dashboard = {
   today: Planned[];
   week: Planned[];
   progress: { done: number; total: number } | null;
+  progressPct: number | null;
   weekDistanceM: number;
   completion: { done: number; due: number } | null;
+  completionPct: number | null;
   history: WorkoutLog[];
   alerts: SafetyEvent[];
   notifications: Notification[];
@@ -59,27 +62,17 @@ export async function fetchDashboard(): Promise<Dashboard> {
       )
     : [];
 
-  const runs = planned.filter((w) => w.workout_type !== 'rest_day');
-  const doneIds = new Set((linked ?? []).filter((l) => l.completion_status === 'completed').map((l) => l.planned_workout_id));
-  const loggedIds = new Set((linked ?? []).map((l) => l.planned_workout_id));
-  const due = runs.filter((w) => w.scheduled_date <= today);
+  const sum = summarize({ planned, linked: linked ?? [], weekLogs: weekLogs ?? [], today, start, end });
   const sorted = [...(goals ?? [])].sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'));
 
   return {
     plan,
     goal: sorted[0] ?? null,
     classification: cls?.[0] ?? null,
-    today: planned.filter((w) => w.scheduled_date === today),
-    week: planned.filter((w) => w.scheduled_date >= start && w.scheduled_date <= end),
-    progress: runs.length ? { done: runs.filter((w) => doneIds.has(w.id)).length, total: runs.length } : null,
-    weekDistanceM: (weekLogs ?? [])
-      .filter((l) => l.completion_status !== 'missed')
-      .reduce((sum, l) => sum + (l.distance_m ?? 0), 0),
-    completion: due.length ? { done: due.filter((w) => doneIds.has(w.id)).length, due: due.length } : null,
+    ...sum,
     history: history ?? [],
     alerts: alerts ?? [],
     notifications: notifications ?? [],
-    missed: runs.filter((w) => w.scheduled_date < today && !loggedIds.has(w.id)).length,
   };
 }
 

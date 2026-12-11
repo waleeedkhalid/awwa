@@ -94,14 +94,8 @@ export default function Dashboard() {
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
             <Metric label={t('weekly_distance')} value={formatKm(data?.weekDistanceM ?? 0)} unit={t('unit_km')} />
-            {(() => {
-              const c = data?.completion ? Math.round((100 * data.completion.done) / data.completion.due) : undefined;
-              return <Metric label={t('completion_rate')} value={c === undefined ? '–' : String(c)} unit={c === undefined ? undefined : '%'} progress={c} />;
-            })()}
-            {(() => {
-              const p = data?.progress ? Math.round((100 * data.progress.done) / data.progress.total) : undefined;
-              return <Metric label={t('plan_progress')} value={p === undefined ? '–' : String(p)} unit={p === undefined ? undefined : '%'} progress={p} />;
-            })()}
+            <Metric label={t('completion_rate')} value={data?.completionPct == null ? '–' : String(data.completionPct)} unit={data?.completionPct == null ? undefined : '%'} progress={data?.completionPct ?? undefined} />
+            <Metric label={t('plan_progress')} value={data?.progressPct == null ? '–' : String(data.progressPct)} unit={data?.progressPct == null ? undefined : '%'} progress={data?.progressPct ?? undefined} />
           </View>
 
           <Card title={t('weekly_distance')}>
