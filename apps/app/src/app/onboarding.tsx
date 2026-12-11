@@ -336,5 +336,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   flex: { flex: 1 },
-  primary: { flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: 8 },
+  primary: { flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: Spacing.three },
 });
