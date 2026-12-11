@@ -171,10 +171,10 @@ export default function LogWorkout() {
             {pain && input('pain_details', painText, setPainText, { multiline: true })}
           </Card>
 
-          {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
-          {notice && <ThemedText type="small">{t(notice)}</ThemedText>}
+          {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
+          {notice && <ThemedText type="small" accessibilityRole="alert">{t(notice)}</ThemedText>}
 
-          <Pressable style={[styles.primary, { backgroundColor: theme.accent }]} onPress={save} disabled={busy}>
+          <Pressable style={[styles.primary, { backgroundColor: theme.accent, opacity: busy ? 0.5 : 1 }]} onPress={save} disabled={busy} accessibilityRole="button">
             <ThemedText themeColor="accentText">{busy ? '…' : t('save')}</ThemedText>
           </Pressable>
         </ScrollView>
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
-  primary: { alignItems: 'center', padding: Spacing.three, borderRadius: Spacing.three },
+  primary: { alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: Spacing.three, borderRadius: Spacing.three },
   paceRow: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.one },
   big: { fontSize: 56, lineHeight: 60, fontWeight: 700 },
 });

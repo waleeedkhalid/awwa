@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
@@ -24,6 +24,7 @@ export default function Settings() {
   const [height, setHeight] = useState('');
   const [days, setDays] = useState<number[]>([]);
   const [longDay, setLongDay] = useState<number | null>(null);
+  const scrollTop = useRef<ScrollViewInstance>(null); // message sits at the top, so bring it into view after a save
   const [msg, setMsg] = useState<StringKey | null>(null);
 
   useFocusEffect(
@@ -52,6 +53,7 @@ export default function Settings() {
     const { error } = await supabase.from('profiles').update({ weight_kg: w, height_cm: h }).eq('id', uid);
     if (!error) posthog?.capture('profile_updated');
     setMsg(error ? 'err_save' : 'saved_generic');
+    scrollTop.current?.scrollTo({ y: 0 });
   }
 
   async function saveAvailability() {
@@ -61,6 +63,7 @@ export default function Settings() {
       .upsert({ user_id: uid, available_days: days, preferred_long_run_day: longDay });
     if (!error) posthog?.capture('availability_changed', { days_count: days.length });
     setMsg(error ? 'err_save' : 'saved_generic');
+    scrollTop.current?.scrollTo({ y: 0 });
   }
 
   function confirmDelete() {
@@ -77,7 +80,11 @@ export default function Settings() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollTop} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {msg && (
+            <ThemedText type="smallBold" accessibilityRole="alert">{t(msg)}</ThemedText>
+          )}
+
           <Card title={t('language')}>
             <View style={styles.wrap}>
               <Chip label="English" selected={locale === 'en'} onPress={() => setLocale('en')} />
@@ -121,17 +128,17 @@ export default function Settings() {
             <Chip label={t('save')} onPress={saveAvailability} />
           </Card>
 
-          {msg && <ThemedText type="small">{t(msg)}</ThemedText>}
-
           <View style={styles.footer}>
             <Pressable
+              style={styles.link}
+              accessibilityRole="button"
               onPress={() => {
                 posthog?.capture('signed_out');
                 supabase.auth.signOut();
               }}>
               <ThemedText type="small">{t('sign_out')}</ThemedText>
             </Pressable>
-            <Pressable onPress={confirmDelete}>
+            <Pressable style={styles.link} accessibilityRole="button" onPress={confirmDelete}>
               <ThemedText type="small" themeColor="textSecondary">{t('delete_account')}</ThemedText>
             </Pressable>
           </View>
@@ -148,5 +155,6 @@ const styles = StyleSheet.create({
   field: { gap: Spacing.one },
   input: { borderWidth: 1, borderRadius: 8, padding: Spacing.three, fontSize: 16 },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
+  link: { minHeight: 44, justifyContent: 'center' },
   footer: { flexDirection: 'row', gap: Spacing.four, justifyContent: 'center', paddingTop: Spacing.three },
 });

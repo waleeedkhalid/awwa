@@ -79,7 +79,7 @@ export default function PlanScreen() {
                 {plan.status === 'paused' && <Chip label={t('resume_plan')} onPress={() => run(api.resumePlan(plan.id))} />}
                 <Chip label={t('cancel_plan')} onPress={confirmCancel} />
               </View>
-              {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
+              {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
 
               {view.weeks.map((w) => (
                 <Card key={w.weekNo} title={t('week_n', { n: w.weekNo })}>
@@ -88,7 +88,7 @@ export default function PlanScreen() {
                     return (
                       <View key={x.id} style={[styles.gap, x.scheduled_date < today && styles.past]}>
                         <ThemedView type={x.scheduled_date === today ? 'accent' : 'backgroundElement'} style={styles.rowBox}>
-                        <Pressable disabled={!movable} onPress={() => setOpen(open === x.id ? null : x.id)} style={styles.line}>
+                        <Pressable disabled={!movable} accessibilityRole="button" accessibilityState={{ expanded: open === x.id }} onPress={() => setOpen(open === x.id ? null : x.id)} style={styles.line}>
                           <ThemedText type="small" themeColor={x.scheduled_date === today ? 'accentText' : 'textSecondary'} style={styles.date}>{formatDay(x.scheduled_date, locale)}</ThemedText>
                           <View style={styles.flex}>
                             <ThemedText type="smallBold" themeColor={x.scheduled_date === today ? 'accentText' : 'text'}>
