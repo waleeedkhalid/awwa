@@ -96,6 +96,7 @@ const dict = {
   err_time: { en: 'Enter time as mm:ss or h:mm:ss.', ar: 'أدخل الزمن بصيغة د:ث أو س:د:ث.' },
   err_date: { en: 'Enter date as YYYY-MM-DD.', ar: 'أدخل التاريخ بصيغة سنة-شهر-يوم.' },
   err_result: { en: 'Fill all recent-result fields or none.', ar: 'املأ كل حقول النتيجة الحديثة أو اتركها كلها فارغة.' },
+  err_goal: { en: 'Pick a goal to continue.', ar: 'اختر هدفًا للمتابعة.' },
   err_days: { en: 'Pick at least one day.', ar: 'اختر يومًا واحدًا على الأقل.' },
   err_answers: { en: 'Answer every health question.', ar: 'أجب عن كل أسئلة الفحص الصحي.' },
   err_save: { en: 'Could not save. Try again.', ar: 'تعذّر الحفظ. حاول مرة أخرى.' },

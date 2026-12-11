@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -60,9 +60,13 @@ export default function Onboarding() {
   const [f, setF] = useState<Form>(initial);
   const [error, setError] = useState<StringKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const scroll = useRef<ScrollView>(null);
   useEffect(() => {
     posthog?.capture('onboarding_started');
   }, []);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false }); // new step starts at the top
+  }, [step]);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
 
   const isRace = !!f.goal && RACE_GOALS.includes(f.goal);
@@ -84,7 +88,7 @@ export default function Onboarding() {
       if (parseNumber(f.resKm) === 0) return 'err_number';
     }
     if (s === 3) {
-      if (!f.goal) return 'err_number';
+      if (!f.goal) return 'err_goal';
       if (isRace && bad(parseDuration(f.targetTime))) return 'err_time';
       if (isRace && bad(parseDate(f.raceDate) as number | null)) return 'err_date';
     }
@@ -161,7 +165,7 @@ export default function Onboarding() {
     <View style={styles.field}>
       <ThemedText type="small">{t(label)}</ThemedText>
       <TextInput
-        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected, textAlign: 'auto' }]}
+        style={[styles.input, { fontFamily: 'Cairo_500Medium', color: theme.text, borderColor: theme.backgroundSelected, textAlign: 'auto' }]}
         value={f[key] as string}
         onChangeText={(v) => set(key, v as never)}
         placeholderTextColor={theme.textSecondary}
@@ -177,10 +181,10 @@ export default function Onboarding() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
-        <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
           <View style={styles.top}>
             <ThemedText type="small" themeColor="textSecondary">{t('step_of', { n: step + 1, total: STEPS })}</ThemedText>
-            <Pressable onPress={() => supabase.auth.signOut()}>
+            <Pressable style={styles.link} onPress={() => supabase.auth.signOut()} accessibilityRole="button">
               <ThemedText type="small" themeColor="textSecondary">{t('sign_out')}</ThemedText>
             </Pressable>
           </View>
@@ -203,7 +207,9 @@ export default function Onboarding() {
                 return (
                   <Pressable
                     key={type}
-                    style={styles.row}
+                    style={[styles.row, styles.link]}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
                     onPress={() => {
                       const next = on ? f.consents.filter((c) => c !== type) : [...f.consents, type];
                       set('consents', next);
@@ -308,11 +314,11 @@ export default function Onboarding() {
             </>
           )}
 
-          {error && <ThemedText type="small" themeColor="danger">{t(error)}</ThemedText>}
+          {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
 
           <View style={styles.row}>
             {step > 0 && chip(t('back'), false, () => { setError(null); setStep(step - 1); })}
-            <Pressable style={[styles.primary, { backgroundColor: theme.accent }]} onPress={next} disabled={busy}>
+            <Pressable style={[styles.primary, { backgroundColor: theme.accent, opacity: busy ? 0.5 : 1 }]} onPress={next} disabled={busy} accessibilityRole="button">
               <ThemedText themeColor="accentText">
                 {busy ? '…' : step === STEPS - 1 ? t('finish') : t('next')}
               </ThemedText>
@@ -336,5 +342,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   flex: { flex: 1 },
-  primary: { flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: Spacing.three },
+  link: { minHeight: 44, justifyContent: 'center' },
+  primary: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: Spacing.three, borderRadius: Spacing.three },
 });
