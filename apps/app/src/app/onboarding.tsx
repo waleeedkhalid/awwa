@@ -353,6 +353,7 @@ export default function Onboarding() {
           )}
 
           {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
+          {error === 'err_save' && chip(t('retry'), false, next)}
 
           <View style={styles.row}>
             {step > 0 && chip(t('back'), false, () => { setError(null); setErrorField(null); setStep(step - 1); })}

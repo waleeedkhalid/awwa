@@ -172,6 +172,7 @@ export default function LogWorkout() {
           </Card>
 
           {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
+          {error === 'err_save' && <Chip label={t('retry')} onPress={() => void save()} />}
           {notice && <ThemedText type="small" accessibilityRole="alert">{t(notice)}</ThemedText>}
 
           <Pressable style={[styles.primary, { backgroundColor: theme.accent, opacity: busy ? 0.5 : 1 }]} onPress={save} disabled={busy} accessibilityRole="button">

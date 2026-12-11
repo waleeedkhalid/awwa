@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -31,6 +31,7 @@ function authError(e: { code?: string; status?: number }): StringKey {
 export default function SignIn() {
   const { t, locale, setLocale } = useSession();
   const theme = useTheme();
+  const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'sign-up' ? 'sign-up' : 'sign-in');
   const [showPw, setShowPw] = useState(false);
@@ -70,6 +71,7 @@ export default function SignIn() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.form}>
         <View style={styles.row}>
+          <Chip label={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />
           <Chip label={locale === 'ar' ? 'English' : 'العربية'} onPress={() => setLocale(locale === 'ar' ? 'en' : 'ar')} />
         </View>
         <ThemedView type="accent" style={styles.banner}>

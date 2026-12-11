@@ -34,6 +34,7 @@ const dict = {
   landing_s3_t: { en: 'See your plan', ar: 'تابع خطتك' },
   landing_s3_d: { en: 'Your week at a glance, in Arabic or English.', ar: 'أسبوعك في نظرة، بالعربية أو الإنجليزية.' },
   next: { en: 'Next', ar: 'التالي' },
+  retry: { en: 'Retry', ar: 'إعادة المحاولة' },
   back: { en: 'Back', ar: 'رجوع' },
   finish: { en: 'Finish', ar: 'إنهاء' },
   step_of: { en: 'Step {n} of {total}', ar: 'الخطوة {n} من {total}' },
