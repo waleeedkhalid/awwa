@@ -12,7 +12,8 @@
     "android": "bun --cwd apps/app android",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "bun --cwd apps/app lint",
-    "test:rls": "bun supabase/tests/rls.check.ts"
+    "test:rls": "bun supabase/tests/rls.check.ts",
+    "test:unit": "bun test apps/app/src/lib"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3"
