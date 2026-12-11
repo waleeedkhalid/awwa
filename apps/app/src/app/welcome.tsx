@@ -66,7 +66,7 @@ export default function Welcome() {
   return (
     <View style={[styles.container, { backgroundColor: dark ? '#131209' : theme.background }]}>
       <SafeAreaView style={styles.page}>
-        <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={16} onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} scrollEventThrottle={16} onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}>
           <View style={styles.nav}>
             <ThemedText style={styles.brand}>AWWA</ThemedText>
             <View style={styles.row}>
