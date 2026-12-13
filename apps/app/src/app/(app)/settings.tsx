@@ -51,18 +51,14 @@ export default function Settings() {
     const w = parseNumber(weight);
     const h = parseNumber(height);
     if (Number.isNaN(w) || Number.isNaN(h) || w === 0 || h === 0) return setMsg('err_number');
-    const { error } = await supabase.from('profiles').update({ weight_kg: w, height_cm: h }).eq('id', uid);
-    if (!error) posthog?.capture('profile_updated');
+    const { error } = await api.saveBody(uid, w, h);
     setMsg(error ? 'err_save' : 'saved_generic');
     scrollTop.current?.scrollTo({ y: 0 });
   }
 
   async function saveAvailability() {
     if (days.length === 0) return setMsg('err_days');
-    const { error } = await supabase
-      .from('training_availability')
-      .upsert({ user_id: uid, available_days: days, preferred_long_run_day: longDay });
-    if (!error) posthog?.capture('availability_changed', { days_count: days.length });
+    const { error } = await api.saveAvailability(uid, days, longDay);
     setMsg(error ? 'err_save' : 'saved_generic');
     scrollTop.current?.scrollTo({ y: 0 });
   }

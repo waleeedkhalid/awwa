@@ -11,6 +11,7 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { StringKey } from '@/lib/i18n';
 import { CONSENTS, DRAFT_SKIP, GOALS, QUESTIONS, STEPS, hasResult, initial, isRaceGoal, toPayload, validate, type Form } from '@/lib/onboarding-form';
+import { api } from '@/lib/api';
 import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -72,14 +73,7 @@ export default function Onboarding() {
     setBusy(true);
     const payload = toPayload(f, locale);
     const hasRes = hasResult(f);
-    const { error: e } = await supabase.rpc('complete_onboarding', { p: payload });
-    setBusy(false);
-    if (e) {
-      posthog?.capture('onboarding_failed', { error_code: e.code ?? null });
-      posthog?.logger.error('onboarding save failed', { error_code: e.code ?? null });
-      return setError('err_save');
-    }
-    posthog?.capture('onboarding_completed', {
+    const { error: e } = await api.completeOnboarding(payload, {
       goal_type: f.goal,
       goal_mode: payload.goal.goal_mode,
       is_new_runner: f.newRunner,
@@ -87,7 +81,8 @@ export default function Onboarding() {
       available_days_count: f.days.length,
       locale,
     });
-    posthog?.logger.info('onboarding saved', { goal_type: f.goal, goal_mode: payload.goal.goal_mode });
+    setBusy(false);
+    if (e) return setError('err_save');
     AsyncStorage.removeItem(draftKey).catch(() => {});
     await refreshProfile(); // route guard moves the user into the app
   }

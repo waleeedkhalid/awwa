@@ -14,9 +14,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatPace, todayStr } from '@/lib/dates';
 import { plannedOnDate, type Planned } from '@/lib/dashboard';
 import { parseDate, parseDuration, parseNumber, type StringKey } from '@/lib/i18n';
-import { posthog } from '@/lib/posthog';
 import { useSession } from '@/lib/session';
-import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api';
 
 type Status = 'completed' | 'partial' | 'missed';
 
@@ -73,7 +72,7 @@ export default function LogWorkout() {
     setBusy(true);
     // Same id on every retry of this submission: a timeout with unknown success cannot create a duplicate log.
     attempt.current ??= uuid();
-    const { error: e } = await supabase.from('workout_logs').insert({
+    const { error: e } = await api.logWorkout({
       id: attempt.current,
       user_id: session!.user.id,
       workout_date: validDay,
@@ -86,15 +85,7 @@ export default function LogWorkout() {
       pain_details: pain && painText.trim() ? painText.trim() : null,
     });
     setBusy(false);
-    if (e && e.code !== '23505') {
-      posthog?.capture('workout_log_failed', { error_code: e.code ?? null });
-      return setError('err_save');
-    }
-    posthog?.capture('workout_logged', {
-      completion_status: status,
-      has_rpe: rpe !== null,
-      linked_to_plan: linked !== null,
-    });
+    if (e) return setError('err_save');
     setKm('');
     setTime('');
     setRpe(null);

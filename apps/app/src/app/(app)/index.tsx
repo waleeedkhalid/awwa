@@ -11,7 +11,7 @@ import { addDays, daysUntil, formatDay, formatDuration, formatKm, formatPace, fo
 import { useDashboard, type Planned, type WorkoutLog } from '@/lib/dashboard';
 import type { StringKey } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api';
 
 export default function Dashboard() {
   const { t, locale } = useSession();
@@ -25,7 +25,7 @@ export default function Dashboard() {
       : `${formatKm(l.distance_m)} ${t('unit_km')} · ${formatDuration(l.duration_s)} · ${formatPace(l.avg_pace_s_per_km)}${t('per_km')}`;
 
   async function markRead(id: string) {
-    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+    await api.markNotificationRead(id);
     refresh();
   }
 

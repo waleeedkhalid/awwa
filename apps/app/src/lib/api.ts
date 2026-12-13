@@ -4,6 +4,7 @@ import { posthog } from '@/lib/posthog';
 import { supabase } from '@/lib/supabase';
 
 type Fns = Database['public']['Functions'];
+type Tables = Database['public']['Tables'];
 type AdjustmentDecision = Extract<Fns['respond_to_adjustment']['Args']['p_decision'], 'accepted' | 'rejected' | 'deferred'>;
 
 /** Run an RPC and report the outcome to PostHog (event names are the funnel steps). */
@@ -33,6 +34,45 @@ export const api = {
       { decision },
       supabase.rpc('respond_to_adjustment', { p_adjustment_id: id, p_decision: decision }),
     ),
+
+  /** Idempotent on `log.id`: a retry that hits the unique key counts as success. */
+  async logWorkout(log: Tables['workout_logs']['Insert']) {
+    const { error } = await supabase.from('workout_logs').insert(log);
+    if (error && error.code !== '23505') {
+      posthog?.capture('workout_log_failed', { error_code: error.code ?? null });
+      return { error };
+    }
+    posthog?.capture('workout_logged', {
+      completion_status: log.completion_status ?? null,
+      has_rpe: (log.rpe ?? null) !== null,
+      linked_to_plan: (log.planned_workout_id ?? null) !== null,
+    });
+    return { error: null };
+  },
+
+  async completeOnboarding(payload: Fns['complete_onboarding']['Args']['p'], props: Record<string, string | number | boolean | null>) {
+    const { error } = await supabase.rpc('complete_onboarding', { p: payload });
+    if (error) {
+      posthog?.capture('onboarding_failed', { error_code: error.code ?? null });
+      posthog?.logger.error('onboarding save failed', { error_code: error.code ?? null });
+    } else {
+      posthog?.capture('onboarding_completed', props);
+      posthog?.logger.info('onboarding saved', { goal_type: props.goal_type, goal_mode: props.goal_mode });
+    }
+    return { error };
+  },
+
+  saveBody: (uid: string, weightKg: number | null, heightCm: number | null) =>
+    tracked('profile_updated', {}, supabase.from('profiles').update({ weight_kg: weightKg, height_cm: heightCm }).eq('id', uid)),
+
+  saveAvailability: (uid: string, days: number[], longDay: number | null) =>
+    tracked(
+      'availability_changed',
+      { days_count: days.length },
+      supabase.from('training_availability').upsert({ user_id: uid, available_days: days, preferred_long_run_day: longDay }),
+    ),
+
+  markNotificationRead: (id: string) => supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id),
 
   /** M01: deletes the auth user (all data cascades), then clears the local session. */
   async deleteAccount() {
