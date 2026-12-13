@@ -5,14 +5,13 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
-import { I18nManager, Platform } from 'react-native';
 
 import { translate, type Locale, type StringKey } from '@/lib/i18n';
 import { posthog } from '@/lib/posthog';
+import { useAnalyticsConsent, useAnalyticsIdentity, useTextDirection } from '@/lib/session-effects';
 import { supabase } from '@/lib/supabase';
 
 type Profile = { locale: Locale; onboarding_completed_at: string | null };
@@ -27,6 +26,9 @@ type SessionState = {
   refreshProfile: () => Promise<void>;
   t: (key: StringKey, vars?: Record<string, string | number>) => string;
 };
+
+const fetchProfile = (userId: string) =>
+  supabase.from('profiles').select('locale, onboarding_completed_at').eq('id', userId).single();
 
 const SessionContext = createContext<SessionState | null>(null);
 
@@ -55,26 +57,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const userId = session?.user.id;
 
-  // Identify with the stable Supabase user id once the user is known; reset on sign-out.
-  const identifiedUserId = useRef<string | null>(null);
-  useEffect(() => {
-    if (userId) {
-      if (identifiedUserId.current === userId) return;
-      identifiedUserId.current = userId;
-      posthog?.identify(userId); // id only: no email, no profile data
-    } else if (authReady && identifiedUserId.current) {
-      identifiedUserId.current = null;
-      posthog?.reset();
-    }
-  }, [userId, authReady]);
+  useAnalyticsIdentity(userId, authReady);
 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
-    const { data } = await supabase
-      .from('profiles')
-      .select('locale, onboarding_completed_at')
-      .eq('id', userId)
-      .single();
+    const { data } = await fetchProfile(userId);
     if (data) {
       setProfile(data);
       setLocaleState(data.locale);
@@ -85,11 +72,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     if (!userId) return;
     let alive = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    supabase
-      .from('profiles')
-      .select('locale, onboarding_completed_at')
-      .eq('id', userId)
-      .single()
+    fetchProfile(userId)
       .then(({ data }) => {
         if (!alive) return;
         if (!data) {
@@ -110,23 +93,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const profileReady = !userId || profileUserId === userId;
   const currentProfile = userId ? profile : null;
 
-  // Analytics only run for users who completed onboarding (consent recorded) or just ticked consent.
-  const consented = !!currentProfile?.onboarding_completed_at;
-  useEffect(() => {
-    if (consented) posthog?.optIn();
-    else if (authReady && !userId) posthog?.optOut();
-  }, [consented, authReady, userId]);
-
-  const isRTL = locale === 'ar';
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
-      document.documentElement.lang = locale;
-    } else if (I18nManager.isRTL !== isRTL) {
-      I18nManager.allowRTL(isRTL);
-      I18nManager.forceRTL(isRTL); // applies on next app launch
-    }
-  }, [isRTL, locale]);
+  useAnalyticsConsent(!!currentProfile?.onboarding_completed_at, authReady, userId);
+  const isRTL = useTextDirection(locale);
 
   const setLocale = useCallback(
     async (l: Locale) => {
