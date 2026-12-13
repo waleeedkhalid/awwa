@@ -49,7 +49,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "deploy": "expo export -p web && bunx eas-cli deploy --prod"
+    "deploy": "bunx eas-cli env:exec production 'bunx expo export -p web' && bunx eas-cli deploy --prod --environment production"
   },
   "private": true
 }
