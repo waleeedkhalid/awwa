@@ -108,10 +108,6 @@ export default function Onboarding() {
     </View>
   );
 
-  const chip = (label: string, selected: boolean, onPress: () => void, key?: string | number) => (
-    <Chip key={key ?? label} label={label} selected={selected} onPress={onPress} />
-  );
-
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
@@ -133,8 +129,8 @@ export default function Onboarding() {
               <ThemedText type="subtitle">{t('welcome')}</ThemedText>
               <ThemedText type="small">{t('language')}</ThemedText>
               <View style={styles.row}>
-                {chip('English', locale === 'en', () => setLocale('en'))}
-                {chip('العربية', locale === 'ar', () => setLocale('ar'))}
+                <Chip label="English" selected={locale === 'en'} onPress={() => setLocale('en')} />
+                <Chip label="العربية" selected={locale === 'ar'} onPress={() => setLocale('ar')} />
               </View>
               {CONSENTS.map(([type, key]) => {
                 const on = f.consents.includes(type);
@@ -165,8 +161,8 @@ export default function Onboarding() {
               {field('birth_year', 'birthYear', { keyboardType: 'number-pad', maxLength: 4 })}
               <ThemedText type="small">{t('gender')}</ThemedText>
               <View style={styles.row}>
-                {chip(t('male'), f.gender === 'male', () => set('gender', f.gender === 'male' ? '' : 'male'))}
-                {chip(t('female'), f.gender === 'female', () => set('gender', f.gender === 'female' ? '' : 'female'))}
+                <Chip label={t('male')} selected={f.gender === 'male'} onPress={() => set('gender', f.gender === 'male' ? '' : 'male')} />
+                <Chip label={t('female')} selected={f.gender === 'female'} onPress={() => set('gender', f.gender === 'female' ? '' : 'female')} />
               </View>
               {field('weight', 'weight', { keyboardType: 'decimal-pad' })}
               {field('height', 'height', { keyboardType: 'decimal-pad' })}
@@ -176,7 +172,7 @@ export default function Onboarding() {
           {step === 2 && (
             <>
               <ThemedText type="subtitle">{t('background')}</ThemedText>
-              {chip(t('new_runner'), f.newRunner, () => set('newRunner', !f.newRunner))}
+              <Chip label={t('new_runner')} selected={f.newRunner} onPress={() => set('newRunner', !f.newRunner)} />
               {!f.newRunner && (
                 <>
                   {field('months', 'months', { keyboardType: 'number-pad' })}
@@ -196,7 +192,7 @@ export default function Onboarding() {
             <>
               <ThemedText type="subtitle">{t('goal')}</ThemedText>
               <View style={styles.wrap}>
-                {GOALS.map((g) => chip(t(g), f.goal === g, () => set('goal', g)))}
+                {GOALS.map((g) => <Chip key={g} label={t(g)} selected={f.goal === g} onPress={() => set('goal', g)} />)}
               </View>
               {isRace && (
                 <>
@@ -222,8 +218,8 @@ export default function Onboarding() {
                 <View key={q} style={styles.field}>
                   <ThemedText type="small">{t(`q_${q}` as StringKey)}</ThemedText>
                   <View style={styles.row}>
-                    {chip(t('yes'), f.answers[q] === true, () => set('answers', { ...f.answers, [q]: true }))}
-                    {chip(t('no'), f.answers[q] === false, () => set('answers', { ...f.answers, [q]: false }))}
+                    <Chip label={t('yes')} selected={f.answers[q] === true} onPress={() => set('answers', { ...f.answers, [q]: true })} />
+                    <Chip label={t('no')} selected={f.answers[q] === false} onPress={() => set('answers', { ...f.answers, [q]: false })} />
                   </View>
                 </View>
               ))}
@@ -231,10 +227,10 @@ export default function Onboarding() {
           )}
 
           {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
-          {error === 'err_save' && chip(t('retry'), false, next)}
+          {error === 'err_save' && <Chip label={t('retry')} onPress={next} />}
 
           <View style={styles.row}>
-            {step > 0 && chip(t('back'), false, () => { setError(null); setErrorField(null); setStep(step - 1); })}
+            {step > 0 && <Chip label={t('back')} onPress={() => { setError(null); setErrorField(null); setStep(step - 1); }} />}
             <Pressable style={[styles.primary, { backgroundColor: theme.accent, opacity: busy ? 0.5 : 1 }]} onPress={next} disabled={busy} accessibilityRole="button">
               <ThemedText themeColor="accentText">
                 {busy ? '…' : step === STEPS - 1 ? t('finish') : t('next')}

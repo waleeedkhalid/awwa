@@ -105,14 +105,6 @@ export default function LogWorkout() {
     setNotice('saved');
   }
 
-  const chip = (label: string, selected: boolean, onPress: () => void, key?: string | number) => (
-    <Chip key={key ?? label} label={label} selected={selected} onPress={onPress} />
-  );
-
-  const input = (label: StringKey, value: string, onChange: (v: string) => void, extra?: object) => (
-    <Field label={t(label)} value={value} onChangeText={onChange} {...extra} />
-  );
-
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
@@ -122,18 +114,18 @@ export default function LogWorkout() {
 
           <View style={styles.wrap}>
             {(['completed', 'partial', 'missed'] as const).map((s) =>
-              chip(t(`status_${s}` as StringKey), status === s, () => setStatus(s)),
+              <Chip key={s} label={t(`status_${s}` as StringKey)} selected={status === s} onPress={() => setStatus(s)} />,
             )}
           </View>
 
-          {input('result_date', date, setDate, { placeholder: todayStr() })}
+          <Field label={t('result_date')} value={date} onChangeText={setDate} placeholder={todayStr()} />
 
           {planned.length > 0 && (
             <View style={styles.field}>
               <ThemedText type="small">{t('link_planned')}</ThemedText>
               <View style={styles.wrap}>
                 {planned.map((w) =>
-                  chip(t(`wt_${w.workout_type}` as StringKey), linked === w.id, () => setLinked(linked === w.id ? null : w.id), w.id),
+                  <Chip key={w.id} label={t(`wt_${w.workout_type}` as StringKey)} selected={linked === w.id} onPress={() => setLinked(linked === w.id ? null : w.id)} />,
                 )}
               </View>
             </View>
@@ -142,8 +134,8 @@ export default function LogWorkout() {
           {status !== 'missed' && (
             <>
               <View style={styles.pair}>
-                <View style={styles.half}>{input('result_km', km, setKm, { keyboardType: 'decimal-pad' })}</View>
-                <View style={styles.half}>{input('duration', time, setTime, { placeholder: '45:00' })}</View>
+                <View style={styles.half}><Field label={t('result_km')} value={km} onChangeText={setKm} keyboardType={'decimal-pad'} /></View>
+                <View style={styles.half}><Field label={t('duration')} value={time} onChangeText={setTime} placeholder={'45:00'} /></View>
               </View>
               {previewPace && (
                 <Card tone="accent">
@@ -160,17 +152,17 @@ export default function LogWorkout() {
           <View style={styles.field}>
             <ThemedText type="small">{t('rpe')}</ThemedText>
             <View style={styles.wrap}>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => chip(String(n), rpe === n, () => setRpe(rpe === n ? null : n)))}
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <Chip key={n} label={String(n)} selected={rpe === n} onPress={() => setRpe(rpe === n ? null : n)} />)}
             </View>
           </View>
 
           <Card>
             <ThemedText type="small">{t('pain_q')}</ThemedText>
             <View style={styles.wrap}>
-              {chip(t('yes'), pain, () => setPain(true))}
-              {chip(t('no'), !pain, () => setPain(false))}
+              <Chip label={t('yes')} selected={pain} onPress={() => setPain(true)} />
+              <Chip label={t('no')} selected={!pain} onPress={() => setPain(false)} />
             </View>
-            {pain && input('pain_details', painText, setPainText, { multiline: true })}
+            {pain && <Field label={t('pain_details')} value={painText} onChangeText={setPainText} multiline={true} />}
           </Card>
 
           {error && <ThemedText type="small" themeColor="danger" accessibilityRole="alert">{t(error)}</ThemedText>}
